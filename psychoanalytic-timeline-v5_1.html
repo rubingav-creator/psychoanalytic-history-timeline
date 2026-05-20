@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Architecture of the Unconscious</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,600;1,400;1,600&display=swap');
+:root{--ink:#1c1209;--parchment:#f5edda;--aged:#e0cfa8;--sepia:#8b6914;--cream:#faf5e8;--muted:#7a6a52;--gold:#c9993a;--rust:#9b3a1a;--shadow:rgba(28,18,9,0.12);}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--cream);color:var(--ink);font-family:'Lora',Georgia,serif;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:0.6;}
+header{text-align:center;padding:3rem 2rem 2rem;border-bottom:3px double var(--sepia);background:linear-gradient(180deg,#ede3c8 0%,var(--cream) 100%);position:relative;overflow:hidden;}
+header::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(201,153,58,0.15) 0%,transparent 70%);}
+.header-ornament{color:var(--gold);font-size:1.1rem;letter-spacing:1rem;margin:0.4rem 0;}
+h1{font-family:'Playfair Display',serif;font-size:clamp(1.9rem,5vw,3.8rem);font-weight:900;font-style:italic;color:var(--ink);line-height:1.05;position:relative;}
+.subtitle{font-family:'Courier Prime',monospace;font-size:0.75rem;color:var(--muted);letter-spacing:0.22rem;text-transform:uppercase;margin-top:0.8rem;}
+.progress-bar{position:fixed;top:0;left:0;height:3px;background:var(--gold);z-index:9998;transition:width 0.1s;pointer-events:none;}
+.controls-bar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0.6rem;padding:0.8rem 1.2rem;background:var(--parchment);border-bottom:1px solid var(--aged);position:sticky;top:0;z-index:200;box-shadow:0 2px 8px var(--shadow);}
+.filter-btn{font-family:'Courier Prime',monospace;font-size:0.63rem;letter-spacing:0.08rem;text-transform:uppercase;padding:0.28rem 0.75rem;border-radius:2px;border:1px solid var(--aged);background:transparent;color:var(--muted);cursor:pointer;transition:all 0.2s;}
+.filter-btn:hover{border-color:var(--sepia);color:var(--ink);}
+.filter-btn.active{background:var(--ink);color:var(--parchment);border-color:var(--ink);}
+.filter-sep{color:var(--aged);font-size:1rem;}
+.map-btn{font-family:'Courier Prime',monospace;font-size:0.63rem;letter-spacing:0.08rem;text-transform:uppercase;padding:0.28rem 0.9rem;border-radius:2px;border:1px solid var(--gold);background:transparent;color:var(--sepia);cursor:pointer;transition:all 0.2s;}
+.map-btn:hover,.map-btn.active{background:var(--gold);color:var(--ink);}
+.spd-strip{display:none;flex-direction:column;gap:2px;margin-top:3px;}
+.spd-strip.visible{display:flex;}
+.spd-pill{font-family:'Courier Prime',monospace;font-size:0.54rem;letter-spacing:0.04rem;padding:0.13rem 0.36rem;border-radius:12px;border:1px solid var(--aged);background:transparent;color:var(--muted);cursor:pointer;transition:all 0.15s;line-height:1.3;text-align:center;}
+.spd-pill:hover{border-color:var(--sepia);color:var(--ink);}
+.spd-pill.active{background:var(--sepia);color:var(--parchment);border-color:var(--sepia);}
+.future-filter-btn{border-color:#6a2a6a88;color:#6a2a6a;}
+.future-filter-btn.active{background:linear-gradient(135deg,#1a4a7a,#6a2a6a);color:var(--parchment);border-color:#1a4a7a;}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:0.5rem 1.2rem;padding:0.7rem 2rem;border-bottom:1px solid var(--aged);background:linear-gradient(180deg,var(--parchment),var(--cream));}
+.leg-item{display:flex;align-items:center;gap:0.4rem;font-family:'Courier Prime',monospace;font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.06rem;cursor:pointer;padding:0.2rem 0.4rem;border-radius:2px;transition:background 0.15s;}
+.leg-item:hover{background:var(--aged);}
+.leg-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.quote-ticker{background:var(--ink);color:var(--parchment);padding:0.5rem 0;overflow:hidden;font-family:'Playfair Display',serif;font-size:0.85rem;font-style:italic;}
+.ticker-inner{display:flex;animation:ticker 70s linear infinite;white-space:nowrap;}
+.ticker-item{padding:0 3rem;}
+.ticker-sep{color:var(--gold);}
+@keyframes ticker{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+.tl-wrap{max-width:1100px;margin:0 auto;padding:2rem 1.5rem 5rem;position:relative;}
+.tl-wrap::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;background:linear-gradient(180deg,transparent,var(--sepia) 3%,var(--sepia) 97%,transparent);transform:translateX(-50%);opacity:0.35;}
+.era-banner{text-align:center;margin:3rem 0 1.5rem;position:relative;z-index:2;}
+.era-label{display:inline-block;background:var(--ink);color:var(--parchment);font-family:'Playfair Display',serif;font-size:0.88rem;font-style:italic;letter-spacing:0.1rem;padding:0.4rem 1.8rem;border-radius:2px;}
+.entry{display:flex;align-items:flex-start;margin:1.4rem 0;position:relative;z-index:2;transition:opacity 0.3s,transform 0.3s;}
+.entry.left{flex-direction:row-reverse;}
+.entry.hidden{opacity:0.06;pointer-events:none;}
+.entry.left .card-wrap{padding-right:2.6rem;padding-left:0;}
+.entry.right .card-wrap{padding-left:2.6rem;padding-right:0;}
+.entry.left .card-wrap::after{content:'';position:absolute;top:1.3rem;right:0;width:2.6rem;height:1px;background:var(--sepia);opacity:0.3;}
+.entry.right .card-wrap::after{content:'';position:absolute;top:1.3rem;left:0;width:2.6rem;height:1px;background:var(--sepia);opacity:0.3;}
+.spine-dot{flex-shrink:0;width:56px;display:flex;align-items:flex-start;justify-content:center;padding-top:1.1rem;}
+.spine-pip{width:14px;height:14px;border-radius:50%;border:2px solid var(--cream);position:relative;z-index:2;cursor:pointer;transition:transform 0.2s;}
+.spine-pip:hover{transform:scale(1.4);}
+.card-wrap{flex:1;position:relative;}
+.card{background:var(--parchment);border:1px solid var(--aged);border-radius:3px;padding:1rem 1.2rem 0.9rem;box-shadow:2px 3px 0 rgba(139,105,20,0.12);transition:transform 0.2s,box-shadow 0.2s;position:relative;overflow:hidden;cursor:pointer;user-select:none;}
+.card::after{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;}
+.entry.left .card::after{left:auto;right:0;}
+.card:hover{transform:translateY(-2px);box-shadow:4px 6px 0 rgba(139,105,20,0.18);}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:0.5rem;}
+.card-meta{flex:1;}
+.card-date{font-family:'Courier Prime',monospace;font-size:0.7rem;color:var(--muted);letter-spacing:0.1rem;margin-bottom:0.2rem;}
+.card-name{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;color:var(--ink);line-height:1.2;}
+.card-role{font-size:0.76rem;color:var(--muted);font-style:italic;margin-top:0.1rem;}
+.card-actions{display:flex;gap:0.35rem;flex-shrink:0;margin-top:0.1rem;}
+.act-btn{width:28px;height:28px;border-radius:50%;border:1px solid var(--aged);background:var(--cream);color:var(--muted);cursor:pointer;font-size:0.75rem;display:flex;align-items:center;justify-content:center;transition:all 0.15s;flex-shrink:0;}
+.act-btn:hover{border-color:var(--sepia);color:var(--ink);background:var(--aged);}
+.act-btn.speaking{background:var(--gold);border-color:var(--gold);color:var(--ink);animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.6}}
+.card-tag{display:inline-block;margin-top:0.5rem;padding:0.14rem 0.55rem;border-radius:2px;font-family:'Courier Prime',monospace;font-size:0.63rem;letter-spacing:0.06rem;text-transform:uppercase;font-weight:700;}
+.card-open-hint{font-family:'Courier Prime',monospace;font-size:0.62rem;color:var(--muted);margin-top:0.55rem;opacity:0.7;transition:opacity 0.2s;}
+.card:hover .card-open-hint{opacity:1;}
+.card.open .card-open-hint{display:none;}
+.card-body{max-height:0;overflow:hidden;transition:max-height 0.45s cubic-bezier(0.4,0,0.2,1);}
+.card.open .card-body{max-height:900px;}
+.card-body-inner{padding-top:0.8rem;margin-top:0.6rem;border-top:1px solid var(--aged);font-size:0.84rem;line-height:1.75;color:#2c1f0f;}
+.card-body-inner p{margin-bottom:0.6rem;}
+.card-body-inner p:last-child{margin-bottom:0;}
+
+/* Influence rows with tooltips */
+.inf-row{margin-top:0.7rem;padding-top:0.7rem;border-top:1px dashed var(--aged);font-family:'Courier Prime',monospace;font-size:0.68rem;color:var(--muted);line-height:1.9;}
+.inf-arrow{color:var(--gold);margin-right:0.2rem;}
+.inf-chip{position:relative;display:inline-block;background:var(--aged);border-radius:2px;padding:0.05rem 0.35rem;margin:0.05rem;cursor:default;border:1px solid transparent;transition:border-color 0.15s;}
+.inf-chip:hover{border-color:var(--sepia);}
+.inf-chip .chip-tip{display:none;position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--parchment);font-family:'Lora',serif;font-size:0.72rem;font-style:italic;line-height:1.5;padding:0.5rem 0.75rem;border-radius:3px;white-space:normal;width:210px;text-align:center;z-index:400;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,0.35);}
+.inf-chip .chip-tip::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--ink);}
+.inf-chip:hover .chip-tip{display:block;}
+
+/* Entry resource links */
+.entry-links{margin-top:0.65rem;padding-top:0.65rem;border-top:1px dashed var(--aged);font-family:'Courier Prime',monospace;font-size:0.62rem;}
+.entry-links a{display:inline-block;color:var(--sepia);text-decoration:none;border-bottom:1px solid var(--aged);padding-bottom:1px;margin:0.12rem 0.18rem 0.12rem 0;transition:color 0.15s,border-color 0.15s;}
+.entry-links a:hover{color:var(--rust);border-color:var(--sepia);}
+.entry-links span{color:var(--muted);margin-right:0.2rem;}
+
+/* inline diagram strip */
+.inline-diagram{margin:0.8rem 0 0.3rem;background:var(--cream);border:1px solid var(--aged);border-radius:3px;padding:0.7rem;}
+.inline-diagram svg{width:100%;display:block;}
+.diag-cap{text-align:center;font-family:'Courier Prime',monospace;font-size:0.62rem;color:var(--muted);margin-top:0.4rem;letter-spacing:0.04rem;}
+
+/* Color schemes */
+.c-precursor .spine-pip{background:#a8906a;box-shadow:0 0 0 3px #f5edda,0 0 0 5px #a8906a44;}
+.c-precursor .card::after{background:#a8906a;}
+.c-precursor .card-tag{background:#a8906a22;color:#6a5830;border:1px solid #a8906a55;}
+.c-founding .spine-pip{background:#c9993a;box-shadow:0 0 0 3px #f5edda,0 0 0 5px #c9993a44;}
+.c-founding .card::after{background:#c9993a;}
+.c-founding .card-tag{background:#c9993a22;color:#7a5a10;border:1px solid #c9993a55;}
+.c-dissident .spine-pip{background:#9b3a1a;box-shadow:0 0 0 3px #f5edda,0 0 0 5px #9b3a1a44;}
+.c-dissident .card::after{background:#9b3a1a;}
+.c-dissident .card-tag{background:#9b3a1a22;color:#7a2a10;border:1px solid #9b3a1a55;}
+.c-ego .spine-pip{background:#3d4a5c;box-shadow:0 0 0 3px #f5edda,0 0 0 5px #3d4a5c44;}
+.c-ego .card::after{background:#3d4a5c;}
+.c-ego .card-tag{background:#3d4a5c22;color:#2a3a4a;border:1px solid #3d4a5c55;}
+.c-object .spine-pip{background:#2a6a4a;box-shadow:0 0 0 3px #f5edda,0 0 0 5px #2a6a4a44;}
+.c-object .card::after{background:#2a6a4a;}
+.c-object .card-tag{background:#2a6a4a22;color:#1a4a2a;border:1px solid #2a6a4a55;}
+.c-lacanian .spine-pip{background:#6a2a6a;box-shadow:0 0 0 3px #f5edda,0 0 0 5px #6a2a6a44;}
+.c-lacanian .card::after{background:#6a2a6a;}
+.c-lacanian .card-tag{background:#6a2a6a22;color:#4a1a4a;border:1px solid #6a2a6a55;}
+.c-humanistic .spine-pip{background:#7a5a2a;box-shadow:0 0 0 3px #f5edda,0 0 0 5px #7a5a2a44;}
+.c-humanistic .card::after{background:#7a5a2a;}
+.c-humanistic .card-tag{background:#7a5a2a22;color:#5a3a10;border:1px solid #7a5a2a55;}
+.c-modern .spine-pip{background:#1a4a7a;box-shadow:0 0 0 3px #f5edda,0 0 0 5px #1a4a7a44;}
+.c-modern .card::after{background:#1a4a7a;}
+.c-modern .card-tag{background:#1a4a7a22;color:#0a2a5a;border:1px solid #1a4a7a55;}
+
+/* Modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(28,18,9,0.78);z-index:500;align-items:center;justify-content:center;padding:1rem;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:var(--parchment);border:2px solid var(--sepia);border-radius:4px;max-width:860px;width:100%;max-height:90vh;overflow-y:auto;padding:2rem;position:relative;box-shadow:0 20px 60px rgba(0,0,0,0.5);}
+.modal-close{position:absolute;top:1rem;right:1rem;background:none;border:none;font-size:1.4rem;color:var(--muted);cursor:pointer;line-height:1;}
+.modal-close:hover{color:var(--rust);}
+.modal-title{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;font-style:italic;margin-bottom:1.2rem;color:var(--ink);border-bottom:1px solid var(--aged);padding-bottom:0.7rem;}
+.network-svg{width:100%;height:440px;}
+
+/* Node tooltip */
+.node-tooltip{position:fixed;display:none;background:var(--ink);color:var(--parchment);font-family:'Lora',serif;font-size:0.75rem;line-height:1.5;padding:0.6rem 0.9rem;border-radius:3px;max-width:270px;z-index:600;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,0.4);}
+.node-tooltip.visible{display:block;}
+
+/* Side dots */
+.side-atm{position:fixed;top:0;bottom:0;width:88px;z-index:1;pointer-events:none;overflow:hidden;}
+.side-atm.left{left:0;}
+.side-atm.right{right:0;}
+.side-atm canvas{position:absolute;top:0;left:0;width:100%;height:100%;}
+.entry-counter{position:fixed;right:1.2rem;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px;z-index:100;}
+.ec-dot{width:6px;height:6px;border-radius:50%;background:var(--aged);transition:all 0.3s;cursor:pointer;}
+.ec-dot.active{background:var(--sepia);transform:scale(1.5);}
+
+/* Tip bubble */
+.tip-bubble{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--parchment);font-family:'Courier Prime',monospace;font-size:0.68rem;letter-spacing:0.08rem;padding:0.5rem 1.2rem;border-radius:20px;z-index:300;opacity:0;transition:opacity 0.5s;pointer-events:none;white-space:nowrap;}
+.tip-bubble.show{opacity:1;}
+
+footer{text-align:center;padding:2rem;font-family:'Courier Prime',monospace;font-size:0.7rem;color:var(--muted);border-top:2px double var(--sepia);letter-spacing:0.1rem;}
+@media(max-width:640px){.tl-wrap::before{left:22px;}.entry,.entry.left{flex-direction:row;}.entry.left .card-wrap{padding-right:0;padding-left:1rem;}.entry.right .card-wrap{padding-left:1rem;}.spine-dot{width:44px;justify-content:flex-start;padding-left:12px;}.entry.left .card-wrap::after,.entry.right .card-wrap::after{display:none;}.entry-counter{display:none;}}
+</style>
+</head>
+<body>
+<div class="progress-bar" id="progress"></div>
+<div class="side-atm left"><canvas id="leftAtm"></canvas></div>
+<div class="side-atm right"><canvas id="rightAtm"></canvas></div>
+<div class="tip-bubble" id="tip"></div>
+<div class="node-tooltip" id="nodeTip"></div>
+
+<div class="quote-ticker"><div class="ticker-inner" id="ticker"></div></div>
+<div style="text-align:center;padding:0.5rem 2rem;background:var(--parchment);border-bottom:1px solid var(--aged);font-family:'Courier Prime',monospace;font-size:0.6rem;color:var(--muted);letter-spacing:0.06rem;">
+  Built with AI assistance &nbsp;·&nbsp; Coded by <a href="https://www.linkedin.com/in/gavrielrubin/" target="_blank" rel="noopener" style="color:var(--sepia);text-decoration:underline;text-underline-offset:2px;">Gavriel Rubin</a> &nbsp;·&nbsp; Some information may be incomplete or not entirely accurate.
+</div>
+
+<header>
+  <div class="header-ornament">◆ ◇ ◆</div>
+  <h1>The Architecture of the Unconscious</h1>
+  <p class="subtitle">An Interactive Genealogy of Psychoanalytic Thought · c. 400 BCE – Present</p>
+  <div class="header-ornament">◆ ◇ ◆</div>
+</header>
+
+<div class="legend" id="legend"></div>
+
+<div class="controls-bar">
+  <button class="filter-btn active" data-filter="all">All</button>
+  <span class="filter-sep">|</span>
+  <button class="filter-btn" data-filter="precursor" data-era="Ancient &amp; Philosophical Roots">Precursors</button>
+  <button class="filter-btn" data-filter="founding" data-era="The Founding Era">Founding</button>
+  <button class="filter-btn" data-filter="dissident" data-era="First Dissidents">Dissidents</button>
+  <button class="filter-btn" data-filter="ego" data-era="Object Relations &amp; Ego Psychology">Ego Psych</button>
+  <button class="filter-btn" data-filter="object" data-era="Object Relations &amp; Ego Psychology">Object Relations</button>
+  <button class="filter-btn" data-filter="lacanian" data-era="Lacanian, Humanistic &amp; Self Psychology">Lacanian</button>
+  <button class="filter-btn" data-filter="humanistic" data-era="Lacanian, Humanistic &amp; Self Psychology">Humanistic</button>
+  <button class="filter-btn" data-filter="modern" data-era="Developmental Research &amp; the Relational Turn">Modern</button>
+  <button class="filter-btn future-filter-btn" data-filter="future" data-era="The Future of Psychoanalysis">✦ Future</button>
+  <span class="filter-sep">|</span>
+  <button class="map-btn" id="mapBtn">🕸 Influence Map</button>
+
+</div>
+
+<div class="tl-wrap" id="timeline"></div>
+
+<div class="modal-overlay" id="mapModal">
+  <div class="modal-box" style="max-width:900px">
+    <button class="modal-close" onclick="closeModal('mapModal')">✕</button>
+    <div class="modal-title">Influence Network</div>
+    <p style="font-size:0.8rem;color:var(--muted);margin-bottom:1rem;font-family:'Courier Prime',monospace">Hover any node to see who influenced them and whom they influenced.</p>
+    <svg class="network-svg" id="networkSvg" viewBox="0 0 860 440" xmlns="http://www.w3.org/2000/svg"></svg>
+  </div>
+</div>
+
+<div class="entry-counter" id="entryCounter"></div>
+
+<footer>▶ LISTEN · ⊞ DIAGRAMS · 🕸 INFLUENCE MAP · FILTER BY TRADITION · c. 400 BCE – PRESENT</footer>
+
+<script>
+// ─── CONCEPT TOOLTIPS ────────────────────────────────────────────────────
+const CONCEPTS = {
+  "Freud's structural model":"Id, ego, superego — Freud's 1923 map replacing topographic model.",
+  "Ego psychology broadly":"Focus on ego's adaptive functions, defences & reality-testing.",
+  "Freud's dream theory":"Dreams as disguised wish-fulfilments; manifest vs. latent content.",
+  "Leibniz's petites perceptions":"Minute imperceptible perceptions that influence mind without awareness.",
+  "Freud's repression concept":"Mechanism that pushes threatening material out of consciousness.",
+  "Freud's topographic model":"1900 map: conscious, preconscious, and unconscious systems.",
+  "Kant":"Philosopher of the limits of knowledge; synthetic a priori cognition.",
+  "Schopenhauer's Will":"Blind, striving life-force underlying all reality — precursor of the id.",
+  "Freud (denied but probable)":"Freud claimed not to read Nietzsche, but parallels are striking.",
+  "Adler's will to power":"Drive to overcome inferiority and achieve superiority.",
+  "Existential psychoanalysis":"Integrates existentialist philosophy (Sartre, Heidegger) with depth psychology.",
+  "Freud":"Sigmund Freud — founder of psychoanalysis; theories of unconscious, repression, sexuality.",
+  "Pierre Janet":"French psychologist; studied dissociation and psychological automatism.",
+  "Breuer":"Josef Breuer — discovered cathartic method with Anna O.; co-founder of psychoanalysis.",
+  "Early Freud":"Freud's pre-1900 phase: hypnosis, catharsis, seduction theory.",
+  "All subsequent psychoanalytic theory":"Every school from ego psychology to relational psychoanalysis.",
+  "Charcot":"Neurologist who demonstrated hysterical paralysis was psychological in origin.",
+  "Mind-body problem Freud inherited":"How mental representations arise from bodily processes.",
+  "Charcot's neurology":"Salpêtrière demonstrations: hysteria as a neurological-psychological phenomenon.",
+  "Galvanism":"18th-c theory that electrical forces animate living tissue.",
+  "Vitalist biology":"Belief that living organisms possess a non-physical vital force.",
+  "Freud's cathartic method":"Emotional discharge of repressed trauma through verbalization.",
+  "Free association":"Saying whatever comes to mind without censorship — core analytic technique.",
+  "Trauma theory":"Neurosis caused by overwhelming experience; links to memory & affect.",
+  "Jung":"Carl Gustav Jung — Analytical Psychology, archetypes, collective unconscious.",
+  "Ferenczi":"Sándor Ferenczi — relational pioneer; mutual analysis; trauma-focused.",
+  "All of psychoanalysis":"Every subsequent school built on or reacted to Freud's dream theory.",
+  "Clinical work":"Direct observations from treating patients.",
+  "WWI trauma":"Shell shock epidemic generating demand for psychological treatment.",
+  "Abraham":"Karl Abraham — first to systematically apply psychoanalysis to depression & grief.",
+  "Klein":"Melanie Klein — object relations, paranoid-schizoid & depressive positions.",
+  "Kohut":"Heinz Kohut — self psychology, mirror transference, narcissistic injury.",
+  "Lacan":"Jacques Lacan — unconscious structured like a language; RSI registers.",
+  "Attachment theory":"Bowlby's theory: infant-caregiver bond is a primary biological system.",
+  "Groddeck's 'It'":"Georg Groddeck's concept of the 'It' (das Es) — impersonal force driving us.",
+  "Anna Freud":"Sigmund's daughter; systematised defence mechanisms; child analysis.",
+  "Hartmann":"Heinz Hartmann — ego psychology; conflict-free ego sphere; adaptation.",
+  "All structural theory":"Ego psychology, object relations, and relational schools all use structural concepts.",
+  "Bleuler's psychiatry":"Eugen Bleuler coined 'schizophrenia'; worked with Jung at Burghölzli.",
+  "Mythology & comparative religion":"Jung's interest in cross-cultural mythic patterns as evidence of archetypes.",
+  "Archetypes in culture":"Universal symbolic images appearing across cultures (shadow, anima, hero).",
+  "MBTI (indirectly)":"Myers-Briggs Type Indicator — loosely derived from Jung's personality types.",
+  "Jungian therapy":"Analytical psychology in practice: dreams, active imagination, individuation.",
+  "Nietzsche's will to power":"Drive to overcome inferiority and master one's environment.",
+  "Vaihinger's As-if philosophy":"Hans Vaihinger — we act 'as if' fictions were true; useful fictions guide us.",
+  "Maslow":"Abraham Maslow — hierarchy of needs; self-actualisation; humanistic psychology.",
+  "Ellis (REBT)":"Albert Ellis — Rational-Emotive Behaviour Therapy; challenged irrational beliefs.",
+  "Cognitive therapy":"Aaron Beck's structured approach to identifying and changing distorted thoughts.",
+  "Dreikurs":"Rudolf Dreikurs — applied Adlerian psychology to child rearing & education.",
+  "Helmholtz":"Hermann von Helmholtz — conservation of energy; influenced Freud's drive economics.",
+  "Groddeck":"Georg Groddeck — pioneer of psychosomatic medicine; influenced Freud's 'id'.",
+  "Bion":"Wilfred Bion — container-contained model; theory of thinking; beta/alpha elements.",
+  "Winnicott":"D.W. Winnicott — holding environment, true/false self, transitional objects.",
+  "Fairbairn":"W.R.D. Fairbairn — libido seeks the object, not pleasure; internal bad objects.",
+  "Kernberg":"Otto Kernberg — borderline & narcissistic pathology; Transference-Focused Psychotherapy.",
+  "Guntrip":"Harry Guntrip — extended Fairbairn's object relations; schizoid phenomena.",
+  "Bollas":"Christopher Bollas — unthought known; aesthetic moment; character as destiny.",
+  "Stern":"Daniel Stern — infant research; vitality affects; moments of meeting.",
+  "Relational therapy":"Therapeutic approach emphasising two-person psychology & mutual influence.",
+  "Ogden":"Thomas Ogden — analytic third; reverie; schizoid phenomena & intersubjectivity.",
+  "Luria's neuropsychology":"Alexander Luria — founded neuropsychology; brain lesion studies.",
+  "Panksepp's affective neuroscience":"Jaak Panksepp — primary emotional systems: SEEKING, RAGE, FEAR, etc.",
+  "Integrative psychotherapy":"Therapy drawing on multiple theoretical orientations.",
+  "Psychoanalytic theory renewal":"Contemporary attempts to update Freud using neuroscience & research.",
+  "Althusser":"Louis Althusser — applied Lacan to Marxist ideology theory.",
+  "Derrida":"Jacques Derrida — deconstruction; influenced by Freudian trace & difference.",
+  "Feminist theory":"Irigaray, Kristeva — applied Lacanian concepts to gender & language.",
+  "Film studies":"Lacanian concepts (gaze, desire, suture) became central to cinema theory.",
+  "Žižek":"Slavoj Žižek — applies Lacanian theory to ideology, politics, culture.",
+  "Saussure":"Ferdinand de Saussure — structural linguistics: signifier/signified.",
+  "Kojève's Hegel":"Alexandre Kojève's reading of Hegel influenced Lacan's theory of desire.",
+  "Lévi-Strauss":"Claude Lévi-Strauss — structural anthropology; myth as deep grammar.",
+  "Interpersonal psychiatry":"Harry Stack Sullivan's school: personality exists only in interpersonal situations.",
+  "Sullivan":"Harry Stack Sullivan — interpersonal psychiatry; self-system; participant observation.",
+  "Georg Simmel's sociology":"Simmel's analysis of social forms and feminine psychology influenced Horney.",
+  "American ego psychology":"Hartmann, Kris, Loewenstein — dominant US psychoanalysis 1940s-70s.",
+  "Vaillant's defence research":"George Vaillant — longitudinal study of defence mechanisms across life.",
+  "Developmental psychoanalysis":"Study of how psychological development shapes adult personality.",
+  "Freud's death drive":"Thanatos — compulsion to return to inorganic state; repetition compulsion.",
+  "Abraham's stages":"Karl Abraham's oral, anal, phallic developmental schema.",
+  "Child clinical work":"Direct clinical observations of children in play therapy.",
+  "Contemporary Kleinians":"Current practitioners extending Klein's object relations framework.",
+  "Group therapy":"Therapeutic use of group dynamics; Bion's basic assumptions model.",
+  "Organisational psychology":"Applying group & object relations theory to workplace dynamics.",
+  "Balint":"Michael Balint — primary love, basic fault, the doctor-patient relationship.",
+  "Bowlby (indirectly)":"John Bowlby absorbed Ferenczi's trauma emphasis via object relations.",
+  "Relational psychoanalysis":"Mitchell, Aron — two-person psychology replacing one-person drive model.",
+  "Clinical patients (esp. trauma survivors)":"Ferenczi's radical openness to patients shaped his theory.",
+  "Stolorow (intersubjectivity)":"Robert Stolorow — intersubjective systems theory; trauma as context.",
+  "Contemporary clinical practice":"Current psychodynamic practice integrating multiple schools.",
+  "Bowlby":"John Bowlby — attachment theory; safe haven & secure base.",
+  "Ainsworth":"Mary Ainsworth — Strange Situation; secure, anxious, avoidant attachment styles.",
+  "Adult Attachment Interview":"Mary Main's interview assessing attachment in adults via narrative.",
+  "EMDR":"Eye Movement Desensitisation & Reprocessing — trauma therapy using bilateral stimulation.",
+  "Mentalizing":"Fonagy's capacity to understand behaviour in terms of mental states.",
+  "EFT":"Emotionally Focused Therapy — Sue Johnson; uses attachment theory for couples.",
+  "Lorenz":"Konrad Lorenz — ethologist; imprinting in birds influenced Bowlby.",
+  "Klein (rejected)":"Bowlby rejected Klein's internal fantasy world in favour of real attachment behaviour.",
+  "MBT":"Mentalization-Based Treatment — evidence-based therapy for borderline personality.",
+  "Contemporary trauma therapy":"Somatic, EMDR, narrative approaches informed by neuroscience & attachment.",
+  "Epistemic trust theory":"Fonagy's concept: trust in the social transmission of knowledge.",
+  "Mitchell":"Stephen Mitchell — founded relational psychoanalysis; relational matrix concept.",
+  "Greenberg":"Jay Greenberg — co-author with Mitchell; interpersonal-relational synthesis.",
+  "Intersubjective theory":"Stolorow & Atwood — mutual influence of two subjectivities in analysis.",
+  "Most contemporary analytic training":"Relational approach now dominant in most US & UK training institutes.",
+};
+
+// ─── COLORS & LABELS ─────────────────────────────────────────────────────
+const COLORS={precursor:"#a8906a",founding:"#c9993a",dissident:"#9b3a1a",ego:"#3d4a5c",object:"#2a6a4a",lacanian:"#6a2a6a",humanistic:"#7a5a2a",modern:"#1a4a7a"};
+const LABELS={precursor:"Precursor",founding:"Founding",dissident:"Dissident",ego:"Ego Psych",object:"Object Relations",lacanian:"Lacanian",humanistic:"Humanistic",modern:"Modern"};
+
+// ─── INLINE DIAGRAMS ─────────────────────────────────────────────────────
+function svgSoulComparison(){return`<svg viewBox="0 0 460 200" xmlns="http://www.w3.org/2000/svg">
+<text x="115" y="18" text-anchor="middle" font-family="Courier Prime,monospace" font-size="9" fill="#7a6a52" letter-spacing="1">PLATO c.380 BCE</text>
+<rect x="20" y="25" width="190" height="48" rx="3" fill="#c9993a22" stroke="#c9993a" stroke-width="1.5"/>
+<text x="115" y="53" text-anchor="middle" font-family="Playfair Display,serif" font-size="12" font-style="italic" fill="#7a5a10">Logos — Reason</text>
+<rect x="20" y="80" width="190" height="48" rx="3" fill="#3d4a5c22" stroke="#3d4a5c" stroke-width="1.5"/>
+<text x="115" y="108" text-anchor="middle" font-family="Playfair Display,serif" font-size="12" font-style="italic" fill="#2a3a4a">Thymos — Spirit</text>
+<rect x="20" y="135" width="190" height="48" rx="3" fill="#9b3a1a22" stroke="#9b3a1a" stroke-width="1.5"/>
+<text x="115" y="163" text-anchor="middle" font-family="Playfair Display,serif" font-size="12" font-style="italic" fill="#7a2a10">Epithymia — Appetite</text>
+<text x="345" y="18" text-anchor="middle" font-family="Courier Prime,monospace" font-size="9" fill="#7a6a52" letter-spacing="1">FREUD 1923</text>
+<rect x="250" y="25" width="190" height="48" rx="3" fill="#c9993a22" stroke="#c9993a" stroke-width="1.5"/>
+<text x="345" y="53" text-anchor="middle" font-family="Playfair Display,serif" font-size="13" font-style="italic" fill="#7a5a10">Superego</text>
+<rect x="250" y="80" width="190" height="48" rx="3" fill="#3d4a5c22" stroke="#3d4a5c" stroke-width="1.5"/>
+<text x="345" y="108" text-anchor="middle" font-family="Playfair Display,serif" font-size="13" font-style="italic" fill="#2a3a4a">Ego</text>
+<rect x="250" y="135" width="190" height="48" rx="3" fill="#9b3a1a22" stroke="#9b3a1a" stroke-width="1.5"/>
+<text x="345" y="163" text-anchor="middle" font-family="Playfair Display,serif" font-size="13" font-style="italic" fill="#7a2a10">Id</text>
+<line x1="230" y1="100" x2="246" y2="100" stroke="#c9993a" stroke-width="1.5" stroke-dasharray="3,2"/>
+<text x="230" y="96" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#c9993a">≈</text>
+</svg><div class="diag-cap">Plato's tripartite soul maps remarkably onto Freud's structural model</div>`;}
+
+function svgIceberg(){return`<svg viewBox="0 0 440 250" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a3a5c" stop-opacity="0.75"/><stop offset="100%" stop-color="#0a1a2c" stop-opacity="0.95"/></linearGradient></defs>
+<rect x="0" y="120" width="440" height="130" fill="url(#seaG)"/>
+<line x1="0" y1="120" x2="440" y2="120" stroke="#4a7a9a" stroke-width="1.5" stroke-dasharray="6,3" opacity="0.6"/>
+<text x="415" y="114" text-anchor="end" font-family="Courier Prime,monospace" font-size="9" fill="#7a6a52">waterline</text>
+<polygon points="195,15 245,15 270,120 170,120" fill="#c9993a25" stroke="#c9993a" stroke-width="2"/>
+<text x="220" y="75" text-anchor="middle" font-family="Playfair Display,serif" font-size="13" font-style="italic" fill="#c9993a">Conscious</text>
+<text x="220" y="91" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#c9993a99">~10% of mind</text>
+<ellipse cx="220" cy="153" rx="95" ry="30" fill="#3d4a5c33" stroke="#3d4a5c" stroke-width="1.5"/>
+<text x="220" y="157" text-anchor="middle" font-family="Playfair Display,serif" font-size="12" font-style="italic" fill="#aabbd4">Preconscious</text>
+<ellipse cx="220" cy="218" rx="155" ry="42" fill="#9b3a1a28" stroke="#9b3a1a" stroke-width="2"/>
+<text x="220" y="218" text-anchor="middle" font-family="Playfair Display,serif" font-size="16" font-style="italic" fill="#e07a5a">Unconscious</text>
+<text x="220" y="235" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#9b3a1a99">repressed wishes · drives · trauma · ~90%</text>
+</svg><div class="diag-cap">The iceberg: most mental life lies below the surface of awareness</div>`;}
+
+function svgStructural(){return`<svg viewBox="0 0 460 260" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="marr" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#7a6a52"/></marker></defs>
+<ellipse cx="230" cy="210" rx="200" ry="55" fill="#9b3a1a18" stroke="#9b3a1a" stroke-width="2"/>
+<text x="230" y="208" text-anchor="middle" font-family="Playfair Display,serif" font-size="17" font-style="italic" fill="#9b3a1a">Id</text>
+<text x="230" y="228" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#9b3a1a88">pleasure principle · primitive drives</text>
+<ellipse cx="230" cy="145" rx="140" ry="50" fill="#3d4a5c18" stroke="#3d4a5c" stroke-width="2"/>
+<text x="230" y="143" text-anchor="middle" font-family="Playfair Display,serif" font-size="15" font-style="italic" fill="#3d4a5c">Ego</text>
+<text x="230" y="160" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#3d4a5c88">reality principle · defences · mediation</text>
+<ellipse cx="230" cy="82" rx="82" ry="36" fill="#c9993a18" stroke="#c9993a" stroke-width="2"/>
+<text x="230" y="80" text-anchor="middle" font-family="Playfair Display,serif" font-size="13" font-style="italic" fill="#7a5a10">Superego</text>
+<text x="230" y="97" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#c9993a88">conscience · guilt · ideals</text>
+<line x1="390" y1="145" x2="365" y2="145" stroke="#7a6a52" stroke-width="1.5" marker-end="url(#marr)"/>
+<text x="420" y="149" text-anchor="middle" font-family="Courier Prime,monospace" font-size="9" fill="#7a6a52">Reality</text>
+<text x="230" y="255" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#7a6a52">All three agencies contain unconscious elements</text>
+</svg><div class="diag-cap">The structural model (1923): nested agencies in perpetual negotiation</div>`;}
+
+function svgOedipus(){return`<svg viewBox="0 0 440 200" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="oa" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#9b3a1a"/></marker><marker id="ob" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#c9993a"/></marker></defs>
+<!-- Child -->
+<circle cx="220" cy="110" r="32" fill="#c9993a22" stroke="#c9993a" stroke-width="2"/>
+<text x="220" y="114" text-anchor="middle" font-family="Playfair Display,serif" font-size="12" font-style="italic" fill="#7a5a10">Child</text>
+<!-- Mother -->
+<circle cx="80" cy="55" r="30" fill="#2a6a4a22" stroke="#2a6a4a" stroke-width="2"/>
+<text x="80" y="59" text-anchor="middle" font-family="Playfair Display,serif" font-size="12" font-style="italic" fill="#1a4a2a">Mother</text>
+<!-- Father -->
+<circle cx="360" cy="55" r="30" fill="#9b3a1a22" stroke="#9b3a1a" stroke-width="2"/>
+<text x="360" y="59" text-anchor="middle" font-family="Playfair Display,serif" font-size="12" font-style="italic" fill="#7a2a10">Father</text>
+<!-- Desire arrow to mother -->
+<path d="M193,90 Q130,75 110,70" stroke="#c9993a" stroke-width="1.8" fill="none" marker-end="url(#ob)" stroke-dasharray="4,2"/>
+<text x="140" y="72" font-family="Courier Prime,monospace" font-size="8" fill="#c9993a" text-anchor="middle">desire</text>
+<!-- Rivalry/fear arrow to father -->
+<path d="M248,90 Q305,75 328,68" stroke="#9b3a1a" stroke-width="1.8" fill="none" marker-end="url(#oa)"/>
+<text x="296" y="72" font-family="Courier Prime,monospace" font-size="8" fill="#9b3a1a" text-anchor="middle">rivalry/fear</text>
+<!-- Resolution -->
+<rect x="100" y="155" width="240" height="34" rx="3" fill="#1a4a7a18" stroke="#1a4a7a" stroke-width="1.5"/>
+<text x="220" y="170" text-anchor="middle" font-family="Playfair Display,serif" font-size="11" font-style="italic" fill="#1a4a7a">Superego via identification</text>
+<text x="220" y="184" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#1a4a7a88">renunciation → internalisation of law</text>
+<line x1="220" y1="142" x2="220" y2="154" stroke="#7a6a52" stroke-width="1" stroke-dasharray="3,2"/>
+</svg><div class="diag-cap">The Oedipus complex: triangular desire, castration anxiety, and superego formation</div>`;}
+
+function svgTransference(){return`<svg viewBox="0 0 420 180" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ta" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#c9993a"/></marker><marker id="tb" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#3d4a5c"/></marker></defs>
+<!-- Past figure -->
+<ellipse cx="75" cy="60" rx="58" ry="28" fill="#9b3a1a18" stroke="#9b3a1a" stroke-width="1.5"/>
+<text x="75" y="58" text-anchor="middle" font-family="Playfair Display,serif" font-size="11" font-style="italic" fill="#9b3a1a">Early Figure</text>
+<text x="75" y="73" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#9b3a1a88">(parent/caregiver)</text>
+<!-- Analyst -->
+<ellipse cx="345" cy="60" rx="58" ry="28" fill="#3d4a5c18" stroke="#3d4a5c" stroke-width="1.5"/>
+<text x="345" y="58" text-anchor="middle" font-family="Playfair Display,serif" font-size="11" font-style="italic" fill="#3d4a5c">Analyst</text>
+<text x="345" y="73" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#3d4a5c88">(present figure)</text>
+<!-- Transference arrow -->
+<path d="M134,55 Q210,30 285,55" stroke="#c9993a" stroke-width="2" fill="none" marker-end="url(#ta)"/>
+<text x="210" y="38" text-anchor="middle" font-family="Courier Prime,monospace" font-size="9" fill="#c9993a">transference →</text>
+<!-- Counter arrow -->
+<path d="M285,68 Q210,95 134,68" stroke="#3d4a5c" stroke-width="1.5" fill="none" stroke-dasharray="4,3" marker-end="url(#tb)"/>
+<text x="210" y="100" text-anchor="middle" font-family="Courier Prime,monospace" font-size="9" fill="#3d4a5c">← countertransference</text>
+<!-- Patient -->
+<ellipse cx="210" cy="148" rx="58" ry="25" fill="#c9993a18" stroke="#c9993a" stroke-width="1.5"/>
+<text x="210" y="152" text-anchor="middle" font-family="Playfair Display,serif" font-size="11" font-style="italic" fill="#7a5a10">Patient displaces past feelings onto analyst</text>
+</svg><div class="diag-cap">Transference: past relational templates imposed on the present</div>`;}
+
+function svgJungArchetypes(){return`<svg viewBox="0 0 440 220" xmlns="http://www.w3.org/2000/svg">
+<!-- Outer: Collective Unconscious -->
+<ellipse cx="220" cy="120" rx="205" ry="100" fill="#9b3a1a08" stroke="#9b3a1a" stroke-width="1.5" stroke-dasharray="5,3"/>
+<text x="220" y="26" text-anchor="middle" font-family="Courier Prime,monospace" font-size="9" fill="#9b3a1a88" letter-spacing="1">COLLECTIVE UNCONSCIOUS</text>
+<!-- Middle: Personal Unconscious -->
+<ellipse cx="220" cy="125" rx="140" ry="68" fill="#7a5a2a08" stroke="#7a5a2a" stroke-width="1.5" stroke-dasharray="3,2"/>
+<text x="220" y="68" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#7a5a2a88">PERSONAL UNCONSCIOUS</text>
+<!-- Inner: Ego/Consciousness -->
+<ellipse cx="220" cy="130" rx="72" ry="38" fill="#c9993a18" stroke="#c9993a" stroke-width="2"/>
+<text x="220" y="134" text-anchor="middle" font-family="Playfair Display,serif" font-size="12" font-style="italic" fill="#7a5a10">Ego / Consciousness</text>
+<!-- Archetypes -->
+<text x="50" y="120" text-anchor="middle" font-family="Playfair Display,serif" font-size="10" font-style="italic" fill="#9b3a1a">Shadow</text>
+<text x="390" y="120" text-anchor="middle" font-family="Playfair Display,serif" font-size="10" font-style="italic" fill="#9b3a1a">Anima/us</text>
+<text x="220" y="190" text-anchor="middle" font-family="Playfair Display,serif" font-size="10" font-style="italic" fill="#9b3a1a">Self</text>
+<text x="80" y="158" text-anchor="middle" font-family="Playfair Display,serif" font-size="9" font-style="italic" fill="#9b3a1a88">Hero</text>
+<text x="360" y="158" text-anchor="middle" font-family="Playfair Display,serif" font-size="9" font-style="italic" fill="#9b3a1a88">Wise Old Man</text>
+<text x="60" y="82" text-anchor="middle" font-family="Playfair Display,serif" font-size="9" font-style="italic" fill="#9b3a1a88">Trickster</text>
+<text x="375" y="82" text-anchor="middle" font-family="Playfair Display,serif" font-size="9" font-style="italic" fill="#9b3a1a88">Great Mother</text>
+</svg><div class="diag-cap">Jung's layered psyche: personal unconscious sits atop the collective</div>`;}
+
+function svgAdlerStriving(){return`<svg viewBox="0 0 420 190" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="aa" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#9b3a1a"/></marker></defs>
+<!-- Bottom: Inferiority -->
+<rect x="130" y="145" width="160" height="36" rx="3" fill="#9b3a1a18" stroke="#9b3a1a" stroke-width="1.5"/>
+<text x="210" y="167" text-anchor="middle" font-family="Playfair Display,serif" font-size="12" font-style="italic" fill="#9b3a1a">Inferiority Feelings</text>
+<!-- Arrow up -->
+<line x1="210" y1="144" x2="210" y2="110" stroke="#9b3a1a" stroke-width="2" marker-end="url(#aa)"/>
+<text x="230" y="130" font-family="Courier Prime,monospace" font-size="8" fill="#7a6a52">compensatory striving</text>
+<!-- Middle: Lifestyle -->
+<rect x="110" y="75" width="200" height="32" rx="3" fill="#c9993a18" stroke="#c9993a" stroke-width="1.5"/>
+<text x="210" y="95" text-anchor="middle" font-family="Playfair Display,serif" font-size="12" font-style="italic" fill="#7a5a10">Lifestyle (Character)</text>
+<!-- Arrow up -->
+<line x1="210" y1="74" x2="210" y2="50" stroke="#c9993a" stroke-width="2" marker-end="url(#aa)"/>
+<!-- Top: Superiority Goal -->
+<rect x="85" y="20" width="250" height="28" rx="3" fill="#2a6a4a18" stroke="#2a6a4a" stroke-width="1.5"/>
+<text x="210" y="38" text-anchor="middle" font-family="Playfair Display,serif" font-size="12" font-style="italic" fill="#2a6a4a">Fictional Goal of Superiority</text>
+<!-- Social interest fork -->
+<text x="50" y="60" text-anchor="middle" font-family="Courier Prime,monospace" font-size="9" fill="#7a6a52">Healthy:</text>
+<text x="50" y="74" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#2a6a4a88">social interest</text>
+<text x="370" y="60" text-anchor="middle" font-family="Courier Prime,monospace" font-size="9" fill="#7a6a52">Neurotic:</text>
+<text x="370" y="74" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#9b3a1a88">power over others</text>
+<line x1="160" y1="34" x2="100" y2="68" stroke="#2a6a4a" stroke-width="1" stroke-dasharray="3,2" opacity="0.6"/>
+<line x1="265" y1="34" x2="330" y2="68" stroke="#9b3a1a" stroke-width="1" stroke-dasharray="3,2" opacity="0.6"/>
+</svg><div class="diag-cap">Adler: inferiority → compensatory striving → lifestyle → fictional goal</div>`;}
+
+function svgDefences(){return`<svg viewBox="0 0 460 210" xmlns="http://www.w3.org/2000/svg">
+${[
+["Repression","40","30","Pushes distress out of awareness"],
+["Projection","165","30","Attributes own feelings to another"],
+["Reaction Formation","290","30","Feels/acts the opposite"],
+["Displacement","40","120","Emotion redirected to safer object"],
+["Sublimation","165","120","Drive channelled into valued acts"],
+["Rationalisation","290","120","Logical cover for hidden motive"],
+["Regression","390","30","Return to earlier coping style"],
+["Isolation","390","120","Separates idea from its emotion"],
+].map(([n,x,y,d],i)=>{
+const c=["#c9993a","#9b3a1a","#3d4a5c","#2a6a4a","#c9993a","#7a5a2a","#6a2a6a","#1a4a7a"][i];
+const w=n.length>12?115:105;
+return`<g>
+<rect x="${x}" y="${y}" width="${w}" height="60" rx="3" fill="${c}15" stroke="${c}" stroke-width="1.3"/>
+<text x="${parseInt(x)+w/2}" y="${parseInt(y)+22}" text-anchor="middle" font-family="Playfair Display,serif" font-size="10" font-weight="700" fill="${c}">${n}</text>
+<foreignObject x="${parseInt(x)+4}" y="${parseInt(y)+27}" width="${w-8}" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="font-family:Lora,serif;font-size:8px;color:#7a6a52;text-align:center;line-height:1.3">${d}</div></foreignObject>
+</g>`;}).join('')}
+</svg><div class="diag-cap">Anna Freud's eight primary defence mechanisms — all operate unconsciously</div>`;}
+
+function svgPositions(){return`<svg viewBox="0 0 460 210" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="pa" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#7a6a52"/></marker></defs>
+<!-- PS box -->
+<rect x="10" y="20" width="205" height="175" rx="4" fill="#9b3a1a08" stroke="#9b3a1a" stroke-width="1.8"/>
+<text x="112" y="42" text-anchor="middle" font-family="Playfair Display,serif" font-size="12" font-weight="700" fill="#9b3a1a">Paranoid-Schizoid</text>
+<text x="112" y="57" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#9b3a1a88">part-object relating</text>
+<circle cx="75" cy="125" r="38" fill="#c9993a25" stroke="#c9993a" stroke-width="1.5"/>
+<text x="75" y="121" text-anchor="middle" font-family="Lora,serif" font-size="10" fill="#7a5a10">Good</text>
+<text x="75" y="135" text-anchor="middle" font-family="Lora,serif" font-size="10" fill="#7a5a10">Breast</text>
+<circle cx="155" cy="125" r="38" fill="#9b3a1a25" stroke="#9b3a1a" stroke-width="1.5"/>
+<text x="155" y="121" text-anchor="middle" font-family="Lora,serif" font-size="10" fill="#7a2a10">Bad</text>
+<text x="155" y="135" text-anchor="middle" font-family="Lora,serif" font-size="10" fill="#7a2a10">Breast</text>
+<line x1="115" y1="125" x2="118" y2="125" stroke="#9b3a1a" stroke-width="2.5"/>
+<text x="112" y="185" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#9b3a1a88">splitting · projection</text>
+<!-- Depressive box -->
+<rect x="245" y="20" width="205" height="175" rx="4" fill="#2a6a4a08" stroke="#2a6a4a" stroke-width="1.8"/>
+<text x="347" y="42" text-anchor="middle" font-family="Playfair Display,serif" font-size="12" font-weight="700" fill="#2a6a4a">Depressive</text>
+<text x="347" y="57" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#2a6a4a88">whole-object relating</text>
+<ellipse cx="347" cy="125" rx="72" ry="58" fill="#2a6a4a20" stroke="#2a6a4a" stroke-width="1.5"/>
+<text x="347" y="118" text-anchor="middle" font-family="Lora,serif" font-size="12" fill="#1a4a2a">Whole</text>
+<text x="347" y="134" text-anchor="middle" font-family="Lora,serif" font-size="12" fill="#1a4a2a">Mother</text>
+<text x="347" y="150" text-anchor="middle" font-family="Lora,serif" font-size="9" fill="#2a6a4a88">loved + hated</text>
+<text x="347" y="185" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#2a6a4a88">guilt · mourning · reparation</text>
+<!-- arrow -->
+<path d="M218,107 L242,107" stroke="#7a6a52" stroke-width="1.5" marker-end="url(#pa)"/>
+<text x="230" y="100" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#7a6a52">develop.</text>
+</svg><div class="diag-cap">Klein: positions oscillated throughout life, not merely developmental stages</div>`;}
+
+function svgContainerContained(){return`<svg viewBox="0 0 420 190" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ca" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#7a6a52"/></marker><marker id="cb" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#2a6a4a"/></marker></defs>
+<!-- Infant/patient -->
+<ellipse cx="80" cy="100" rx="65" ry="40" fill="#9b3a1a18" stroke="#9b3a1a" stroke-width="1.8"/>
+<text x="80" y="96" text-anchor="middle" font-family="Playfair Display,serif" font-size="11" font-style="italic" fill="#9b3a1a">Infant/Patient</text>
+<text x="80" y="112" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#9b3a1a88">β elements</text>
+<!-- Mother/analyst -->
+<ellipse cx="340" cy="100" rx="65" ry="40" fill="#2a6a4a18" stroke="#2a6a4a" stroke-width="1.8"/>
+<text x="340" y="96" text-anchor="middle" font-family="Playfair Display,serif" font-size="11" font-style="italic" fill="#2a6a4a">Mother/Analyst</text>
+<text x="340" y="112" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#2a6a4a88">reverie / containment</text>
+<!-- Arrow: projection -->
+<path d="M147,88 Q210,60 273,88" stroke="#9b3a1a" stroke-width="1.8" fill="none" marker-end="url(#ca)"/>
+<text x="210" y="60" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#9b3a1a">raw distress projected →</text>
+<!-- Arrow: return -->
+<path d="M273,112 Q210,140 147,112" stroke="#2a6a4a" stroke-width="1.8" fill="none" marker-end="url(#cb)"/>
+<text x="210" y="148" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#2a6a4a">← detoxified as α elements</text>
+<!-- Bottom label -->
+<text x="210" y="178" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#7a6a52">Container ♦ Contained — Bion's model of thinking</text>
+</svg><div class="diag-cap">Bion's container-contained: raw experience transformed into thinkable thought</div>`;}
+
+function svgRSI(){return`<svg viewBox="0 0 380 270" xmlns="http://www.w3.org/2000/svg">
+<defs><filter id="gw"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<circle cx="190" cy="105" r="82" fill="#6a2a6a20" stroke="#6a2a6a" stroke-width="2.2" filter="url(#gw)"/>
+<circle cx="128" cy="195" r="82" fill="#c9993a20" stroke="#c9993a" stroke-width="2.2" filter="url(#gw)"/>
+<circle cx="252" cy="195" r="82" fill="#1a4a7a20" stroke="#1a4a7a" stroke-width="2.2" filter="url(#gw)"/>
+<text x="190" y="58" text-anchor="middle" font-family="Playfair Display,serif" font-size="15" font-weight="700" font-style="italic" fill="#6a2a6a">Symbolic</text>
+<text x="190" y="73" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#6a2a6a99">language · law · Other</text>
+<text x="68" y="238" text-anchor="middle" font-family="Playfair Display,serif" font-size="15" font-weight="700" font-style="italic" fill="#c9993a">Imaginary</text>
+<text x="68" y="253" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#c9993a99">image · ego · mirror</text>
+<text x="318" y="238" text-anchor="middle" font-family="Playfair Display,serif" font-size="15" font-weight="700" font-style="italic" fill="#1a4a7a">Real</text>
+<text x="318" y="253" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#1a4a7a99">unrepresentable</text>
+<text x="190" y="162" text-anchor="middle" font-family="Courier Prime,monospace" font-size="10" fill="#7a6a52">Subject</text>
+</svg><div class="diag-cap">The Borromean rings: remove any one and all three separate</div>`;}
+
+function svgAttachment(){return`<svg viewBox="0 0 440 200" xmlns="http://www.w3.org/2000/svg">
+${[
+["Secure","20","14","#2a6a4a","Comfortable with closeness & independence. Resilient under stress."],
+["Anxious","230","14","#c9993a","Preoccupied, fears abandonment, hyper-activates attachment system."],
+["Avoidant","20","110","#3d4a5c","Dismisses needs, compulsively self-reliant, deactivates system."],
+["Disorganised","230","110","#9b3a1a","Caregiver = source of fear & comfort. Collapsed strategy. (Main 1990)"],
+].map(([n,x,y,c,d])=>`<g>
+<rect x="${x}" y="${y}" width="195" height="80" rx="3" fill="${c}14" stroke="${c}" stroke-width="1.5"/>
+<text x="${parseInt(x)+97}" y="${parseInt(y)+24}" text-anchor="middle" font-family="Playfair Display,serif" font-size="13" font-weight="700" fill="${c}">${n}</text>
+<foreignObject x="${parseInt(x)+8}" y="${parseInt(y)+30}" width="180" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="font-family:Lora,serif;font-size:9px;color:#5a4a30;line-height:1.45;text-align:center">${d}</div></foreignObject>
+</g>`).join('')}
+</svg><div class="diag-cap">Ainsworth's Strange Situation (1969) — later expanded to adults via AAI (Main, 1985)</div>`;}
+
+function svgSelfPsychology(){return`<svg viewBox="0 0 440 190" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="sa" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#7a5a2a"/></marker></defs>
+<!-- Selfobject needs -->
+<text x="220" y="18" text-anchor="middle" font-family="Courier Prime,monospace" font-size="9" fill="#7a6a52" letter-spacing="1">THREE SELFOBJECT NEEDS (Kohut)</text>
+<rect x="15" y="28" width="120" height="50" rx="3" fill="#c9993a18" stroke="#c9993a" stroke-width="1.5"/>
+<text x="75" y="48" text-anchor="middle" font-family="Playfair Display,serif" font-size="11" font-style="italic" fill="#c9993a">Mirroring</text>
+<text x="75" y="63" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#c9993a88">"You are seen"</text>
+<rect x="160" y="28" width="120" height="50" rx="3" fill="#9b3a1a18" stroke="#9b3a1a" stroke-width="1.5"/>
+<text x="220" y="48" text-anchor="middle" font-family="Playfair Display,serif" font-size="11" font-style="italic" fill="#9b3a1a">Idealising</text>
+<text x="220" y="63" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#9b3a1a88">"I can admire you"</text>
+<rect x="305" y="28" width="120" height="50" rx="3" fill="#6a2a6a18" stroke="#6a2a6a" stroke-width="1.5"/>
+<text x="365" y="48" text-anchor="middle" font-family="Playfair Display,serif" font-size="11" font-style="italic" fill="#6a2a6a">Twinship</text>
+<text x="365" y="63" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#6a2a6a88">"You are like me"</text>
+<!-- Empathic response -->
+<rect x="80" y="108" width="280" height="36" rx="3" fill="#2a6a4a18" stroke="#2a6a4a" stroke-width="1.5"/>
+<text x="220" y="130" text-anchor="middle" font-family="Playfair Display,serif" font-size="12" font-style="italic" fill="#2a6a4a">Cohesive, Vital Self</text>
+<!-- Empathic failure -->
+<rect x="80" y="158" width="280" height="28" rx="3" fill="#9b3a1a18" stroke="#9b3a1a" stroke-width="1.3" stroke-dasharray="4,2"/>
+<text x="220" y="176" text-anchor="middle" font-family="Playfair Display,serif" font-size="11" font-style="italic" fill="#9b3a1a">Narcissistic disorder (empathic failure)</text>
+<line x1="75" y1="79" x2="165" y2="106" stroke="#7a5a2a" stroke-width="1.2" stroke-dasharray="3,2" marker-end="url(#sa)"/>
+<line x1="220" y1="79" x2="220" y2="106" stroke="#7a5a2a" stroke-width="1.2" stroke-dasharray="3,2" marker-end="url(#sa)"/>
+<line x1="365" y1="79" x2="275" y2="106" stroke="#7a5a2a" stroke-width="1.2" stroke-dasharray="3,2" marker-end="url(#sa)"/>
+</svg><div class="diag-cap">Kohut: three selfobject needs → cohesive self when met; narcissistic disorder when chronically failed</div>`;}
+
+function svgMentalization(){return`<svg viewBox="0 0 440 200" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ma" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#1a4a7a"/></marker></defs>
+<!-- Secure attachment -->
+<rect x="20" y="20" width="130" height="50" rx="3" fill="#2a6a4a18" stroke="#2a6a4a" stroke-width="1.5"/>
+<text x="85" y="42" text-anchor="middle" font-family="Playfair Display,serif" font-size="11" font-style="italic" fill="#2a6a4a">Secure</text>
+<text x="85" y="57" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#2a6a4a88">Attachment</text>
+<!-- Mentalization develops -->
+<rect x="155" y="20" width="130" height="50" rx="3" fill="#1a4a7a18" stroke="#1a4a7a" stroke-width="1.5"/>
+<text x="220" y="40" text-anchor="middle" font-family="Playfair Display,serif" font-size="11" font-style="italic" fill="#1a4a7a">Mentalization</text>
+<text x="220" y="56" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#1a4a7a88">capacity develops</text>
+<!-- Epistemic trust -->
+<rect x="290" y="20" width="130" height="50" rx="3" fill="#6a2a6a18" stroke="#6a2a6a" stroke-width="1.5"/>
+<text x="355" y="40" text-anchor="middle" font-family="Playfair Display,serif" font-size="11" font-style="italic" fill="#6a2a6a">Epistemic</text>
+<text x="355" y="56" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#6a2a6a88">Trust</text>
+<line x1="150" y1="45" x2="153" y2="45" stroke="#1a4a7a" stroke-width="1.5" marker-end="url(#ma)"/>
+<line x1="284" y1="45" x2="287" y2="45" stroke="#1a4a7a" stroke-width="1.5" marker-end="url(#ma)"/>
+<!-- BPD row -->
+<rect x="20" y="120" width="195" height="50" rx="3" fill="#9b3a1a18" stroke="#9b3a1a" stroke-width="1.5" stroke-dasharray="4,2"/>
+<text x="117" y="140" text-anchor="middle" font-family="Playfair Display,serif" font-size="11" font-style="italic" fill="#9b3a1a">Insecure + Trauma</text>
+<text x="117" y="156" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#9b3a1a88">impaired mentalization → BPD</text>
+<!-- MBT -->
+<rect x="225" y="120" width="195" height="50" rx="3" fill="#2a6a4a18" stroke="#2a6a4a" stroke-width="1.5"/>
+<text x="322" y="140" text-anchor="middle" font-family="Playfair Display,serif" font-size="11" font-style="italic" fill="#2a6a4a">MBT Therapy</text>
+<text x="322" y="156" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#2a6a4a88">restores mentalizing capacity</text>
+<line x1="215" y1="145" x2="222" y2="145" stroke="#7a6a52" stroke-width="1.5" marker-end="url(#ma)"/>
+</svg><div class="diag-cap">Fonagy's mentalization model: from secure attachment → epistemic trust → social learning</div>`;}
+
+function svgRelationalMatrix(){return`<svg viewBox="0 0 420 200" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ra" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#7a6a52"/></marker></defs>
+<!-- Patient subjectivity -->
+<ellipse cx="110" cy="100" rx="90" ry="55" fill="#c9993a15" stroke="#c9993a" stroke-width="2"/>
+<text x="110" y="96" text-anchor="middle" font-family="Playfair Display,serif" font-size="12" font-style="italic" fill="#c9993a">Patient</text>
+<text x="110" y="112" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#c9993a88">subjectivity</text>
+<!-- Analyst subjectivity -->
+<ellipse cx="310" cy="100" rx="90" ry="55" fill="#1a4a7a15" stroke="#1a4a7a" stroke-width="2"/>
+<text x="310" y="96" text-anchor="middle" font-family="Playfair Display,serif" font-size="12" font-style="italic" fill="#1a4a7a">Analyst</text>
+<text x="310" y="112" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#1a4a7a88">subjectivity</text>
+<!-- Overlap: intersubjective field -->
+<text x="210" y="94" text-anchor="middle" font-family="Playfair Display,serif" font-size="9" font-style="italic" fill="#7a5a2a">Inter-</text>
+<text x="210" y="107" text-anchor="middle" font-family="Playfair Display,serif" font-size="9" font-style="italic" fill="#7a5a2a">subjective</text>
+<text x="210" y="120" text-anchor="middle" font-family="Playfair Display,serif" font-size="9" font-style="italic" fill="#7a5a2a">Field</text>
+<!-- Mutual arrows -->
+<path d="M190,80 Q210,65 230,80" stroke="#7a6a52" stroke-width="1.3" fill="none" marker-end="url(#ra)"/>
+<path d="M230,120 Q210,136 190,120" stroke="#7a6a52" stroke-width="1.3" fill="none" marker-end="url(#ra)"/>
+<text x="210" y="185" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#7a6a52">Neither analyst nor patient is a "blank screen" — both participate fully</text>
+</svg><div class="diag-cap">Mitchell's relational model: co-created intersubjective field</div>`;}
+
+const DIAG_MAP = {
+  plato: svgSoulComparison,
+  dream1899: svgIceberg,
+  structural1923: svgStructural,
+  oedipus: svgOedipus,
+  transference: svgTransference,
+  jung: svgJungArchetypes,
+  adler: svgAdlerStriving,
+  defences: svgDefences,
+  positions: svgPositions,
+  bion: svgContainerContained,
+  rsi: svgRSI,
+  attachment: svgAttachment,
+  kohut: svgSelfPsychology,
+  fonagy: svgMentalization,
+  relational: svgRelationalMatrix,
+};
+
+// ─── ENTRY DATA ──────────────────────────────────────────────────────────
+const ENTRIES=[
+{era:"Ancient & Philosophical Roots",date:"c. 400 BCE",side:"left",type:"precursor",name:"Plato & the Tripartite Soul",role:"Greek Philosopher",tag:"Precursor",diag:"plato",
+summary:"Plato's division of the soul into reason, spirit, and appetite anticipates Freud's id, ego, and superego with startling precision.",
+details:"Plato argued in the Republic and Phaedrus that the soul is in perpetual internal conflict. The rational part strives for truth and control but is perpetually dragged by lower desires. This is perhaps the earliest formal model of intrapsychic conflict — the very engine of all psychodynamic thinking. His allegory of the charioteer struggling to control two horses maps directly onto psychodynamic conflict theory.",
+influences:[],influenced:["Freud's structural model","Ego psychology broadly"],
+links:[{label:"Stanford Encyclopedia — Plato's Ethics",url:"https://plato.stanford.edu/entries/plato-ethics/"},{label:"Internet Archive — Republic (Jowett trans.)",url:"https://archive.org/search?query=plato+republic+jowett"}]},
+
+{date:"c. 350 BCE",side:"right",type:"precursor",name:"Aristotle & the Interpretation of Dreams",role:"Greek Philosopher",tag:"Precursor",
+summary:"Aristotle wrote the first secular treatise on dreams — arguing they were products of the sleeping mind rather than divine messages.",
+details:"By stripping dreams of their divine origin, Aristotle opened the door to the empirical investigation Freud would pursue two millennia later. He noted that small internal sensations become exaggerated in dreams — a precursor to Freud's day-residue concept. De Somniis (On Dreams) is the earliest psychological account of dream experience.",
+influences:[],influenced:["Freud's dream theory"],
+links:[{label:"Stanford Encyclopedia — Aristotle's Psychology",url:"https://plato.stanford.edu/entries/aristotle-psychology/"},{label:"Internet Archive — De Somniis (On Dreams)",url:"https://archive.org/search?query=aristotle+on+dreams+de+somniis"}]},
+
+{era:"Early Modern Precursors",date:"1637",side:"left",type:"precursor",name:"René Descartes",role:"Philosopher & Mathematician",tag:"Precursor",
+summary:"Descartes' mind-body dualism created the conceptual problem that psychoanalysis spends itself solving: how do bodily forces become mental representations?",
+details:"The Cartesian split between thinking substance and extended matter created the mind-body problem that psychoanalysis, in part, tries to solve. This runs through Freud's entire project, especially in hysterical conversion. Descartes also established introspection as a valid method — the very method Freud turned into clinical technique.",
+influences:["Leibniz's petites perceptions"],influenced:["Mind-body problem Freud inherited","Charcot's neurology"],
+links:[{label:"Stanford Encyclopedia — Descartes & the Mind",url:"https://plato.stanford.edu/entries/descartes/"},{label:"Internet Archive — Meditations (1641)",url:"https://archive.org/search?query=descartes+meditations+first+philosophy"}]},
+
+{date:"1775–1815",side:"right",type:"precursor",name:"Franz Anton Mesmer",role:"Austrian Physician",tag:"Precursor",
+summary:"Mesmer's fraudulent 'animal magnetism' inadvertently demonstrated the power of suggestion and the therapeutic relationship — seeds of the talking cure.",
+details:"Mesmer's Paris salons produced dramatic cures through what we now recognise as hypnotic suggestion. When the Royal Commission of 1784 debunked animal magnetism, they confirmed that imagination could produce physical effects — the seed of psychosomatic medicine. Charcot, Breuer, and Freud all worked in Mesmer's long shadow.",
+influences:["Galvanism","Vitalist biology"],influenced:["Charcot","Breuer","Early Freud"],
+links:[{label:"Britannica — Animal Magnetism",url:"https://www.britannica.com/topic/animal-magnetism-parapsychology"},{label:"Internet Archive — Mesmerism (1779)",url:"https://archive.org/search?query=mesmer+animal+magnetism"}]},
+
+{date:"1817",side:"left",type:"precursor",name:"Johann Friedrich Herbart",role:"German Philosopher & Psychologist",tag:"Precursor",
+summary:"Herbart introduced the dynamic unconscious — ideas suppressed below a threshold retain their energy and strive to return. This is essentially Freud's repression.",
+details:"Herbart modelled the psyche mathematically, with ideas that either rise into consciousness or get suppressed below a threshold. Crucially, suppressed ideas retain their energy and strive to return — Freud's dynamic unconscious almost verbatim. Freud studied Herbart's textbooks in secondary school.",
+influences:["Leibniz's petites perceptions","Kant"],influenced:["Freud's repression concept","Freud's topographic model"]},
+
+{date:"1844–1900",side:"right",type:"precursor",name:"Friedrich Nietzsche",role:"Philosopher",tag:"Precursor",
+summary:"Nietzsche's psychology of hidden drives, sublimation, and self-deceiving consciousness shaped the intellectual climate in which psychoanalysis was born.",
+details:"Nietzsche's On the Genealogy of Morality (1887) argued that moral values are unconscious expressions of underlying power drives — mirroring Freud's idea that symptoms express unconscious wishes. Freud claimed not to read Nietzsche to protect his originality, but parallels are so extensive scholars suspect indirect influence. Adler drew on Nietzsche explicitly.",
+influences:["Schopenhauer's Will"],influenced:["Freud (denied but probable)","Adler's will to power","Existential psychoanalysis"]},
+
+{date:"1870s–1890s",side:"left",type:"precursor",name:"Jean-Martin Charcot",role:"'Napoleon of Neuroses' — French Neurologist",tag:"Precursor",
+summary:"Charcot demonstrated hysterical paralysis was psychologically real, using hypnosis to produce and remove symptoms — proving the unconscious mind could cause and cure physical illness.",
+details:"Charcot's Tuesday lectures at the Salpêtrière were theatrical events. He demonstrated that hysterical paralysis followed psychological anatomy (a glove distribution, not a nerve distribution). Freud studied under Charcot in 1885–86 and was transformed. He also informally mentioned sexual factors in neurosis to Freud — a seed that would flower into the entire psychoanalytic project.",
+influences:["Galvanism"],influenced:["Freud","Pierre Janet","Breuer"],
+links:[{label:"Britannica — Jean-Martin Charcot",url:"https://www.britannica.com/biography/Jean-Martin-Charcot"},{label:"YouTube — Hysteria at the Salpêtrière (documentary)",url:"https://www.youtube.com/results?search_query=Charcot+hysteria+Salpetriere+documentary"},{label:"Internet Archive — Charcot's Lectures on Diseases of the Nervous System",url:"https://archive.org/search?query=charcot+lectures+diseases+nervous+system"}]},
+
+{era:"The Founding Era",date:"1880–1882",side:"right",type:"founding",name:"Josef Breuer & 'Anna O.'",role:"The Talking Cure — Austrian Physician",tag:"Founding",diag:"transference",
+summary:"Breuer's treatment of Bertha Pappenheim (Anna O.) using the cathartic method is the founding clinical moment of psychoanalysis. Anna O. herself coined 'talking cure.'",
+details:"Anna O. coined the phrase talking cure and chimney sweeping. Breuer discovered that her hysterical symptoms disappeared when she recalled the specific traumatic memory under hypnosis and expressed the suppressed emotion — abreaction. They co-authored Studies on Hysteria (1895). Breuer ultimately retreated — his own countertransference reaction to Anna O. may have precipitated his withdrawal.",
+influences:["Charcot","Galvanism"],influenced:["Freud's cathartic method","Free association","Trauma theory"],
+links:[{label:"Britannica — Anna O.",url:"https://www.britannica.com/biography/Anna-O"},{label:"Internet Archive — Studies on Hysteria (Freud & Breuer, 1895)",url:"https://archive.org/search?query=freud+breuer+studies+on+hysteria"}]},
+
+{date:"1885–1895",side:"left",type:"founding",name:"Freud — Early Work & Free Association",role:"Neurologist becoming Psychoanalyst",tag:"Founding",diag:"oedipus",
+summary:"Freud moves from hypnosis to free association, abandons the seduction theory, and begins constructing the foundational architecture: repression, resistance, transference, and the Oedipus complex.",
+details:"Freud's early period was one of rapid conceptual evolution. Finding hypnosis unreliable, he moved to free association — saying whatever comes to mind without censorship. His controversial 1896–97 decision to abandon the seduction theory (real childhood sexual abuse as the cause of hysteria) in favour of unconscious fantasy and childhood sexuality remains one of the most debated moments in psychology's history.",
+influences:["Charcot","Breuer","Leibniz's petites perceptions","Helmholtz"],influenced:["All subsequent psychoanalytic theory"],
+links:[{label:"Freud Museum London",url:"https://www.freud.org.uk"},{label:"Stanford Encyclopedia — Freud",url:"https://plato.stanford.edu/entries/freud/"},{label:"YouTube — Freud's Life and Work (documentary)",url:"https://www.youtube.com/results?search_query=Sigmund+Freud+psychoanalysis+documentary"}]},
+
+{date:"1899",side:"right",type:"founding",name:"The Interpretation of Dreams",role:"Freud's Masterwork",tag:"Founding",diag:"dream1899",
+summary:"Dreams are the 'royal road to the unconscious' — disguised wish-fulfilments produced by condensation, displacement, and secondary revision. Introduces the topographic model.",
+details:"Freud considered this his masterwork. He dated it 1900 — he wanted it to inaugurate the century. It introduced the topographic model (conscious, preconscious, unconscious), the distinction between manifest and latent dream content, and the dream-work mechanisms. It sold 351 copies in its first six years; it is now one of the most consequential books of the 20th century.",
+influences:["Breuer","Charcot","Helmholtz"],influenced:["Jung","Ferenczi","All of psychoanalysis"],
+links:[{label:"Internet Archive — The Interpretation of Dreams (Brill trans., 1913)",url:"https://archive.org/search?query=freud+interpretation+of+dreams"},{label:"Britannica — The Interpretation of Dreams",url:"https://www.britannica.com/topic/The-Interpretation-of-Dreams"}]},
+
+{date:"1923",side:"left",type:"founding",name:"The Structural Model — Id, Ego & Superego",role:"The Ego and the Id",tag:"Founding",diag:"structural1923",
+summary:"Freud's second great theoretical revolution replaces the topographic model with the structural model — the map of the psyche most people know today.",
+details:"The id is the reservoir of primitive drives; the ego mediates between id, reality, and the superego; the superego is the internalised voice of parental authority, generating guilt. Crucially, all three agencies contain unconscious elements. Inhibitions, Symptoms and Anxiety (1926) revised anxiety theory: anxiety is now a signal produced by the ego, not a transformation of libido.",
+influences:["Breuer","Groddeck's 'It'","Helmholtz"],influenced:["Anna Freud","Hartmann","All structural theory"],
+links:[{label:"Internet Archive — The Ego and the Id (1923)",url:"https://archive.org/search?query=freud+ego+and+id"},{label:"Stanford Encyclopedia — Freud's Metapsychology",url:"https://plato.stanford.edu/entries/freud/"}]},
+
+{era:"First Dissidents",date:"1907–1913",side:"right",type:"dissident",name:"Carl Gustav Jung — Collaboration & Break",role:"Swiss Psychiatrist",tag:"Dissident",diag:"jung",
+summary:"Freud's 'crown prince' and their six-year collaboration produced the international spread of psychoanalysis — followed by a rupture that permanently divided depth psychology.",
+details:"Jung brought psychoanalysis into academic psychiatry at the Burghölzli clinic. He could not accept libido as purely sexual and proposed instead a collective unconscious — a layer of the psyche shared across humanity, populated by archetypes. After the break he developed Analytical Psychology with the shadow, anima/animus, individuation, and synchronicity.",
+influences:["Freud","Bleuler's psychiatry","Mythology & comparative religion"],influenced:["Archetypes in culture","MBTI (indirectly)","Jungian therapy"],
+links:[{label:"Britannica — Carl Jung",url:"https://www.britannica.com/biography/Carl-Jung"},{label:"YouTube — Jung on Death & Life (BBC, 1959)",url:"https://www.youtube.com/watch?v=2AMu-G51yTY"},{label:"Internet Archive — Memories, Dreams, Reflections",url:"https://archive.org/search?query=jung+memories+dreams+reflections"}]},
+
+{date:"1911",side:"left",type:"dissident",name:"Alfred Adler — Individual Psychology",role:"Austrian Physician",tag:"Dissident",diag:"adler",
+summary:"The first major dissident replaced Freud's sexual drive theory with inferiority feelings and the will to power — introducing the 'inferiority complex.'",
+details:"Adler argued that the fundamental human motivation is not repressed sexuality but striving for superiority, driven by universal inferiority feelings. He introduced the inferiority complex, the lifestyle concept, and social interest (Gemeinschaftsgefühl). His work influenced Maslow's hierarchy, cognitive therapy, and positive psychology.",
+influences:["Freud","Nietzsche's will to power","Vaihinger's As-if philosophy"],influenced:["Maslow","Ellis (REBT)","Cognitive therapy","Dreikurs"],
+links:[{label:"Britannica — Alfred Adler",url:"https://www.britannica.com/biography/Alfred-Adler"},{label:"Internet Archive — Understanding Human Nature (1927)",url:"https://archive.org/search?query=adler+understanding+human+nature"}]},
+
+{era:"Object Relations & Ego Psychology",date:"1914–1923",side:"right",type:"founding",name:"Freud — Narcissism, Mourning & the Death Drive",role:"Middle Period",tag:"Founding",
+summary:"On Narcissism, Mourning and Melancholia, and Beyond the Pleasure Principle introduce object relations concepts, the theory of depression, and the controversial death drive.",
+details:"On Narcissism (1914) was revolutionary: libido directed inward at the self created the concept of object relations. Mourning and Melancholia (1917) described depression as mourning turned inward. Beyond the Pleasure Principle (1920) introduced the death drive (Thanatos) to explain the repetition compulsion and WWI traumatic neuroses.",
+influences:["Breuer","Groddeck","Helmholtz"],influenced:["Klein","Kohut","Lacan","Attachment theory"]},
+
+{date:"1920–1945",side:"left",type:"ego",name:"Sándor Ferenczi — The Relational Rebel",role:"Hungarian Psychoanalyst",tag:"Ego Psych",
+summary:"Freud's most beloved collaborator anticipated modern relational psychoanalysis by 60 years — arguing the analyst's real relationship matters and that trauma is real, not just fantasy.",
+details:"Ferenczi's Clinical Diary (1932, published 1985) is a stunning document of radical clinical innovation. He experimented with mutual analysis, emphasised the analyst's emotional responsiveness, and returned to a trauma-based theory of neurosis — directly challenging Freud. He recognised the reality of childhood sexual abuse at a time the field was moving away from it.",
+influences:["Freud","Clinical patients (esp. trauma survivors)"],influenced:["Balint","Bowlby (indirectly)","Relational psychoanalysis","Trauma theory"],
+links:[{label:"PubMed — Ferenczi and trauma theory review",url:"https://pubmed.ncbi.nlm.nih.gov/16946425/"},{label:"Internet Archive — Thalassa: A Theory of Genitality",url:"https://archive.org/search?query=ferenczi+thalassa+theory+genitality"}]},
+
+{date:"1926–1945",side:"right",type:"ego",name:"Anna Freud — Defence Mechanisms",role:"Developmental Psychoanalyst",tag:"Ego Psych",diag:"defences",
+summary:"Freud's daughter systematised defence mechanisms in The Ego and the Mechanisms of Defence (1936) and founded child psychoanalysis.",
+details:"Anna Freud catalogued and named the ego's defensive operations: repression, regression, reaction formation, isolation, undoing, projection, introjection, turning against the self, reversal, and sublimation. She and Melanie Klein engaged in the bitter Controversial Discussions in London (1941–45), dividing British psychoanalysis for decades.",
+influences:["Freud","Hartmann"],influenced:["American ego psychology","Vaillant's defence research","Developmental psychoanalysis"],
+links:[{label:"Internet Archive — The Ego and the Mechanisms of Defence (1937)",url:"https://archive.org/search?query=anna+freud+ego+mechanisms+defence"},{label:"Britannica — Anna Freud",url:"https://www.britannica.com/biography/Anna-Freud"}]},
+
+{date:"1920–1960",side:"left",type:"object",name:"Melanie Klein — Object Relations",role:"Austro-British Psychoanalyst",tag:"Object Relations",diag:"positions",
+summary:"Klein radicalised psychoanalysis by extending it to very young children using play technique, discovering the paranoid-schizoid and depressive positions.",
+details:"Klein proposed that infants from birth relate to objects — primarily the breast — structured by primitive anxieties, envy, and love. The paranoid-schizoid position involves splitting (all-good or all-bad objects); the depressive position involves recognising the whole person with ambivalence and reparative love. She also introduced projective identification — the phantasied expulsion of parts of the self into another person.",
+influences:["Freud's death drive","Abraham's stages","Child clinical work"],influenced:["Bion","Winnicott","Fairbairn","Lacan","Kernberg"],
+links:[{label:"Melanie Klein Trust",url:"https://melanie-klein-trust.org.uk"},{label:"Britannica — Melanie Klein",url:"https://www.britannica.com/biography/Melanie-Klein"},{label:"YouTube — Melanie Klein's ideas explained",url:"https://www.youtube.com/results?search_query=Melanie+Klein+object+relations+psychoanalysis"}]},
+
+{date:"1944–1952",side:"right",type:"object",name:"W.R.D. Fairbairn — Libido Seeks the Object",role:"Scottish Psychoanalyst",tag:"Object Relations",
+summary:"Fairbairn's radical claim: libido is not pleasure-seeking but object-seeking. The fundamental human motivation is relationship, not drive discharge.",
+details:"For Freud, the object is secondary — a means to drive satisfaction. For Fairbairn, the object is primary — we are inherently relational beings. Painful early relationships create internal bad objects that are repressed — not because they are bad but because the child cannot afford to see the needed caregiver as failing. This reversal directly foreshadowed attachment theory and relational psychoanalysis.",
+influences:["Klein","Freud (denied but probable)"],influenced:["Guntrip","Winnicott (partially)","Mitchell","Ogden"],
+links:[{label:"Stanford Encyclopedia — Object Relations Theory",url:"https://plato.stanford.edu/entries/object-relations-theories/"},{label:"PubMed — Fairbairn's endopsychic structure",url:"https://pubmed.ncbi.nlm.nih.gov/1614866/"}]},
+
+{date:"1945–1971",side:"left",type:"object",name:"D.W. Winnicott — The True Self",role:"Paediatrician & Psychoanalyst",tag:"Object Relations",
+summary:"Winnicott's warmly humane psychoanalysis centres on the holding environment, true and false self, transitional objects, and 'good enough' mothering.",
+details:"Key concepts: the holding environment (physical and emotional support allowing development); the true self (spontaneous, creative core) versus the false self (compliant facade); transitional objects (the teddy bear as first not-me possession); good enough mothering. His concept of the therapeutic relationship as a new holding environment transformed clinical practice.",
+influences:["Klein","Fairbairn"],influenced:["Guntrip","Bollas","Stern","Relational therapy"],
+links:[{label:"Internet Archive — Playing and Reality (1971)",url:"https://archive.org/search?query=winnicott+playing+and+reality"},{label:"Britannica — D.W. Winnicott",url:"https://www.britannica.com/biography/D-W-Winnicott"},{label:"YouTube — Winnicott on the true and false self",url:"https://www.youtube.com/results?search_query=Winnicott+true+false+self+psychoanalysis"}]},
+
+{date:"1946–1970",side:"right",type:"object",name:"Wilfred Bion — Thinking & the Container",role:"British-Indian Psychoanalyst",tag:"Object Relations",diag:"bion",
+summary:"Bion transformed Kleinian theory into a general theory of thinking: the mother's reverie transforms the infant's raw distress into thinkable experience.",
+details:"Bion proposed that thinking develops from the interaction between the infant's raw unprocessed experience (beta elements) and the mother's reverie — her capacity to receive, metabolise, and return distress in thinkable form. This container-contained model became the dominant account of the analyst's function. His Experiences in Groups (1961) showed groups regress to basic assumptions undermining their work task.",
+influences:["Klein","Freud's death drive"],influenced:["Ogden","Contemporary Kleinians","Group therapy","Organisational psychology"],
+links:[{label:"Britannica — Wilfred Bion",url:"https://www.britannica.com/biography/Wilfred-Ruprecht-Bion"},{label:"Internet Archive — Experiences in Groups (1961)",url:"https://archive.org/search?query=bion+experiences+in+groups"}]},
+
+{era:"Lacanian, Humanistic & Self Psychology",date:"1936–1981",side:"left",type:"lacanian",name:"Jacques Lacan — Return to Freud",role:"French Psychiatrist & Psychoanalyst",tag:"Lacanian",diag:"rsi",
+summary:"Lacan's 'return to Freud' through structural linguistics — 'the unconscious is structured like a language' — transformed psychoanalysis into a theory of desire, language, and the subject.",
+details:"Lacan argued that the mechanisms of condensation and displacement that Freud discovered in dreams map onto metaphor and metonymy. Human desire is not a biological drive but the desire of the Other — always lacking its object. His three registers (Imaginary, Symbolic, Real) structure all of human experience. His deliberately obscure style and seminars attracted an enormous following, profoundly influencing literary theory, feminism, and continental philosophy.",
+influences:["Freud (denied but probable)","Saussure","Kojève's Hegel","Lévi-Strauss"],influenced:["Althusser","Derrida","Feminist theory","Film studies","Žižek"],
+links:[{label:"Stanford Encyclopedia — Jacques Lacan",url:"https://plato.stanford.edu/entries/lacan/"},{label:"Britannica — Jacques Lacan",url:"https://www.britannica.com/biography/Jacques-Lacan"},{label:"YouTube — Lacan's Mirror Stage explained",url:"https://www.youtube.com/results?search_query=Lacan+mirror+stage+psychoanalysis+explained"}]},
+
+{date:"1940s–1960s",side:"right",type:"humanistic",name:"Karen Horney — Feminist Critique",role:"German-American Psychoanalyst",tag:"Humanistic",
+summary:"Horney's feminist critique rejected penis envy for social and cultural factors, and her theory of neurotic needs and basic anxiety reoriented the field.",
+details:"Horney argued that womb envy — men's envy of women's reproductive capacity — was as psychologically significant as penis envy, and that Freud's theory of feminine psychology was a male projection. She reoriented psychoanalysis from biological drives to character shaped by cultural and interpersonal experience. She was expelled from the New York Psychoanalytic Society in 1941.",
+influences:["Freud","Adler's will to power","Georg Simmel's sociology"],influenced:["Interpersonal psychiatry","Feminist theory","Sullivan"],
+links:[{label:"Britannica — Karen Horney",url:"https://www.britannica.com/biography/Karen-Horney"},{label:"Internet Archive — Neurosis and Human Growth (1950)",url:"https://archive.org/search?query=horney+neurosis+and+human+growth"}]},
+
+{date:"1954–1981",side:"left",type:"humanistic",name:"Heinz Kohut — Self Psychology",role:"Austrian-American Psychoanalyst",tag:"Humanistic",diag:"kohut",
+summary:"Kohut's self psychology emerged from his work with narcissistic patients — proposing that the self, not drives, is the central psychological structure, requiring empathic 'selfobject' responses.",
+details:"Where Freud saw narcissism as pathological retreat, Kohut saw it as a legitimate developmental line requiring validation. Healthy development requires selfobject experiences — mirroring, idealising, and twinship responses. When these chronically fail, narcissistic disorders result. The analyst's empathy, not interpretation, is the primary therapeutic agent. His concepts entered popular culture: narcissistic injury, mirroring, empathic failure.",
+influences:["Freud (denied but probable)","Winnicott (partially)"],influenced:["Stolorow (intersubjectivity)","Relational psychoanalysis","Contemporary clinical practice"],
+links:[{label:"Britannica — Heinz Kohut",url:"https://www.britannica.com/biography/Heinz-Kohut"},{label:"Internet Archive — The Analysis of the Self (1971)",url:"https://archive.org/search?query=kohut+analysis+of+the+self"}]},
+
+{era:"Developmental Research & the Relational Turn",date:"1969–1990",side:"right",type:"object",name:"John Bowlby — Attachment Theory",role:"British Psychiatrist & Psychoanalyst",tag:"Object Relations",diag:"attachment",
+summary:"Bowlby's attachment theory — rejected by psychoanalysts but their most empirically validated offspring — proposed that the infant-caregiver bond is a primary biological system, not a derivative of feeding.",
+details:"Bowlby trained as an analyst but was influenced by ethology (Lorenz's imprinting, Harlow's monkey studies) and systems theory. With Mary Ainsworth's Strange Situation experiments the theory became empirically operational, producing the four attachment styles: secure, anxious-ambivalent, avoidant, and disorganised. Attachment theory is now the most research-supported framework in developmental psychology.",
+influences:["Ferenczi","Fairbairn","Klein (rejected)","Lorenz"],influenced:["Ainsworth","Adult Attachment Interview","EMDR","Mentalizing","EFT"],
+links:[{label:"Britannica — John Bowlby",url:"https://www.britannica.com/biography/John-Bowlby"},{label:"YouTube — John Bowlby — A Secure Base",url:"https://www.youtube.com/results?search_query=Bowlby+attachment+theory+lecture"},{label:"PubMed — Attachment theory and psychiatry review",url:"https://pubmed.ncbi.nlm.nih.gov/11229551/"}]},
+
+{date:"1983–present",side:"left",type:"modern",name:"Stephen Mitchell — Relational Psychoanalysis",role:"American Psychoanalyst",tag:"Modern",diag:"relational",
+summary:"Mitchell unified Sullivan's interpersonal tradition, British object relations, and Kohut's self psychology into the relational model — the dominant framework in contemporary psychoanalysis.",
+details:"Mitchell argued that Freud's drive model was an unnecessary biological metaphor; what organises psychological life is the relational matrix. He synthesised Fairbairn, Sullivan, Winnicott, and Kohut. In the relational model the analyst is always a participant, not a blank screen; subjectivity is co-created. Mitchell's premature death in 2000 cut short a transformative career.",
+influences:["Sullivan","Fairbairn","Winnicott","Kohut","Greenberg"],influenced:["Relational psychoanalysis","Intersubjective theory","Most contemporary analytic training"],
+links:[{label:"Internet Archive — Relational Concepts in Psychoanalysis (1988)",url:"https://archive.org/search?query=mitchell+relational+concepts+psychoanalysis"}]},
+
+{date:"1980s–present",side:"right",type:"modern",name:"Peter Fonagy — Mentalization",role:"Hungarian-British Psychoanalyst",tag:"Modern",diag:"fonagy",
+summary:"Fonagy's concept of mentalization — understanding oneself and others as having minds — bridges psychoanalysis with attachment theory, developmental psychology, and neuroscience.",
+details:"Fonagy proposed that the capacity to mentalize (reflect on mental states) is the crucial outcome of secure attachment, and its absence underlies borderline personality and trauma-related disorders. Mentalization-Based Treatment (MBT) is one of the best-evidenced treatments for BPD. His concept of epistemic trust — the capacity to learn from social experience — is opening new clinical applications.",
+influences:["Bowlby","Winnicott","Bion"],influenced:["MBT","Contemporary trauma therapy","Epistemic trust theory"],
+links:[{label:"PubMed — Mentalization and borderline personality (Fonagy et al.)",url:"https://pubmed.ncbi.nlm.nih.gov/15985575/"},{label:"YouTube — Peter Fonagy on Mentalization",url:"https://www.youtube.com/results?search_query=Peter+Fonagy+mentalization+lecture"}]},
+];
+
+// ─── NETWORK DATA ────────────────────────────────────────────────────────
+const NET_NODES=[
+{id:'plato',label:'Plato',fullName:'Plato',years:'(c.428–348 BCE)',type:'precursor',x:75,y:55,desc:"Greek philosopher; tripartite soul (reason, spirit, appetite) anticipates Freud's structural model almost exactly."},
+{id:'aristotle',label:'Aristotle',fullName:'Aristotle',years:'(384–322 BCE)',type:'precursor',x:195,y:40,desc:"First secular account of dreams as products of the sleeping mind; De Somniis is the earliest psychological dream theory."},
+{id:'descartes',label:'Descartes',fullName:'René Descartes',years:'(1596–1650)',type:'precursor',x:320,y:50,desc:"Mind-body dualism created the philosophical problem that psychoanalysis spends itself trying to solve."},
+{id:'mesmer',label:'Mesmer',fullName:'Franz Anton Mesmer',years:'(1734–1815)',type:'precursor',x:450,y:55,desc:"Animal magnetism was fraudulent, but inadvertently demonstrated suggestion, rapport, and the therapeutic relationship."},
+{id:'herbart',label:'Herbart',fullName:'Johann Friedrich Herbart',years:'(1776–1841)',type:'precursor',x:580,y:45,desc:"First formal model of ideas suppressed below a threshold that retain energy and strive to return — Freud's dynamic unconscious."},
+{id:'nietzsche',label:'Nietzsche',fullName:'Friedrich Nietzsche',years:'(1844–1900)',type:'precursor',x:710,y:58,desc:"Hidden drives, sublimation, self-deception as foundational — shaped the intellectual climate in which psychoanalysis was born."},
+{id:'charcot',label:'Charcot',fullName:'Jean-Martin Charcot',years:'(1825–1893)',type:'precursor',x:140,y:140,desc:"Demonstrated hysterical paralysis was psychological in origin using hypnosis; Freud's transformative mentor in 1885–86."},
+{id:'breuer',label:'Breuer',fullName:'Josef Breuer',years:'(1842–1925)',type:'founding',x:285,y:150,desc:"Discovered the cathartic method with Anna O. (1880–82); co-authored Studies on Hysteria (1895) with Freud."},
+{id:'freud',label:'Freud',fullName:'Sigmund Freud',years:'(1856–1939)',type:'founding',x:440,y:185,desc:"Founder of psychoanalysis; topographic model (1899), structural model (1923), Oedipus complex, transference, free association."},
+{id:'jung',label:'Jung',fullName:'Carl Gustav Jung',years:'(1875–1961)',type:'dissident',x:625,y:148,desc:"Analytical psychology; collective unconscious; archetypes (shadow, anima); individuation; synchronicity."},
+{id:'adler',label:'Adler',fullName:'Alfred Adler',years:'(1870–1937)',type:'dissident',x:760,y:160,desc:"Individual psychology; inferiority complex; social interest (Gemeinschaftsgefühl); will to power as motivator."},
+{id:'annafreud',label:'A. Freud',fullName:'Anna Freud',years:'(1895–1982)',type:'ego',x:180,y:268,desc:"Systematised defence mechanisms in The Ego and the Mechanisms of Defence (1936); pioneered child psychoanalysis."},
+{id:'ferenczi',label:'Ferenczi',fullName:'Sándor Ferenczi',years:'(1873–1933)',type:'ego',x:310,y:272,desc:"Relational pioneer; mutual analysis; argued trauma is real (not just fantasy); anticipated modern relational psychoanalysis by 60 years."},
+{id:'klein',label:'Klein',fullName:'Melanie Klein',years:'(1882–1960)',type:'object',x:450,y:278,desc:"Paranoid-schizoid & depressive positions; projective identification; extended psychoanalysis to infants via play technique."},
+{id:'fairbairn',label:'Fairbairn',fullName:'W.R.D. Fairbairn',years:'(1889–1964)',type:'object',x:592,y:272,desc:"Libido seeks the object, not pleasure — the fundamental human motivation is relationship. Internal bad objects as pathology."},
+{id:'winnicott',label:'Winnicott',fullName:'D.W. Winnicott',years:'(1896–1971)',type:'object',x:718,y:284,desc:"Holding environment; true/false self; transitional objects; good enough mothering — warmly humane object relations theory."},
+{id:'bion',label:'Bion',fullName:'Wilfred Bion',years:'(1897–1979)',type:'object',x:575,y:365,desc:"Container-contained model of thinking; beta/alpha elements; basic assumptions in groups; negative capability."},
+{id:'lacan',label:'Lacan',fullName:'Jacques Lacan',years:'(1901–1981)',type:'lacanian',x:335,y:370,desc:"The unconscious is structured like a language; RSI registers (Real, Symbolic, Imaginary); desire of the Other."},
+{id:'horney',label:'Horney',fullName:'Karen Horney',years:'(1885–1952)',type:'humanistic',x:100,y:375,desc:"Feminist critique of Freud's theory of femininity; neurotic needs; basic anxiety; social and cultural shaping of character."},
+{id:'kohut',label:'Kohut',fullName:'Heinz Kohut',years:'(1913–1981)',type:'humanistic',x:222,y:382,desc:"Self psychology; three selfobject needs (mirroring, idealising, twinship); narcissistic disorders as developmental arrest."},
+{id:'bowlby',label:'Bowlby',fullName:'John Bowlby',years:'(1907–1990)',type:'object',x:720,y:385,desc:"Attachment theory; secure base and safe haven; four attachment styles (Ainsworth); evolutionary grounding of relational need."},
+{id:'mitchell',label:'Mitchell',fullName:'Stephen Mitchell',years:'(1946–2000)',type:'modern',x:462,y:405,desc:"Founded relational psychoanalysis; relational matrix as organiser of psychological life; two-person psychology."},
+{id:'fonagy',label:'Fonagy',fullName:'Peter Fonagy',years:'(1952–)',type:'modern',x:630,y:422,desc:"Mentalization-Based Treatment (MBT); epistemic trust; bridged psychoanalysis with attachment research and neuroscience."},
+];
+const NET_EDGES=[
+['plato','freud'],['aristotle','freud'],['descartes','charcot'],
+['mesmer','charcot'],['mesmer','breuer'],['herbart','freud'],
+['nietzsche','adler'],['charcot','freud'],['charcot','breuer'],
+['breuer','freud'],['freud','jung'],['freud','adler'],
+['freud','annafreud'],['freud','ferenczi'],['freud','klein'],
+['freud','lacan'],['freud','horney'],['freud','kohut'],
+['freud','bowlby'],['klein','bion'],['klein','winnicott'],
+['fairbairn','winnicott'],['fairbairn','mitchell'],
+['winnicott','mitchell'],['kohut','mitchell'],
+['ferenczi','bowlby'],['bion','fonagy'],['bowlby','fonagy'],
+['klein','lacan'],['mitchell','fonagy'],['horney','lacan'],
+];
+
+// ─── QUOTES ──────────────────────────────────────────────────────────────
+const QUOTES=[
+'"The unconscious is the true psychical reality." — Freud',
+'"Where id was, there ego shall be." — Freud',
+'"The privilege of a lifetime is to become who you truly are." — Jung',
+'"Life is not what it\'s supposed to be. It\'s what it is." — Horney',
+'"The capacity to be alone is the capacity to love." — Winnicott',
+'"Good enough mothering — not perfect, but ordinary." — Winnicott',
+'"The unconscious is structured like a language." — Lacan',
+'"Love is not primarily a relationship to a specific person." — Fromm',
+'"Dreams are the royal road to the unconscious." — Freud',
+'"The greatest burden a child must bear is the unlived life of its parents." — Jung',
+'"A symptom is a compromise between a repressed wish and the forces of repression." — Freud',
+'"To be is to be in relation." — Fairbairn (paraphrased)',
+];
+
+// ─── TTS ─────────────────────────────────────────────────────────────────
+let speakingBtn=null,speakingStrip=null,speechRate=0.92;
+function stripHtml(h){return h.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();}
+function stopSpeaking(){
+  if(!speakingBtn)return;
+  window.speechSynthesis.cancel();
+  speakingBtn.classList.remove('speaking');speakingBtn.textContent='▶';
+  if(speakingStrip)speakingStrip.classList.remove('visible');
+  speakingBtn=null;speakingStrip=null;
+}
+function speak(text,btn,strip){
+  if(!window.speechSynthesis)return;
+  // If THIS button is currently speaking, stop and return
+  if(speakingBtn===btn){stopSpeaking();return;}
+  // If a DIFFERENT button is speaking, stop it first
+  if(speakingBtn)stopSpeaking();
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(stripHtml(text));
+  u.rate=speechRate;u.pitch=1;u.volume=1;
+  const voices=window.speechSynthesis.getVoices();
+  const pref=voices.find(v=>v.lang.startsWith('en')&&/google|premium|enhanced|samantha|daniel|karen/i.test(v.name));
+  if(pref)u.voice=pref;
+  u.onend=()=>{btn.classList.remove('speaking');btn.textContent='▶';if(strip)strip.classList.remove('visible');speakingBtn=null;speakingStrip=null;};
+  u.onerror=()=>{btn.classList.remove('speaking');btn.textContent='▶';if(strip)strip.classList.remove('visible');speakingBtn=null;speakingStrip=null;};
+  btn.classList.add('speaking');btn.textContent='◼';speakingBtn=btn;speakingStrip=strip||null;
+  btn._speakText=text;
+  if(strip){
+    strip.classList.add('visible');
+    strip.querySelectorAll('.spd-pill').forEach(p=>p.classList.toggle('active',parseFloat(p.dataset.rate)===speechRate));
+  }
+  window.speechSynthesis.speak(u);
+}
+
+// ─── MODALS ───────────────────────────────────────────────────────────────
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.addEventListener('click',e=>{if(e.target.classList.contains('modal-overlay'))e.target.classList.remove('open');});
+
+// ─── CHIP RENDER ─────────────────────────────────────────────────────────
+function renderChips(arr){
+  return arr.map(term=>{
+    const def=CONCEPTS[term]||null;
+    return def
+      ? `<span class="inf-chip">${term}<span class="chip-tip">${def}</span></span>`
+      : `<span class="inf-chip" style="cursor:default">${term}</span>`;
+  }).join(' ');
+}
+
+// ─── BUILD LEGEND ─────────────────────────────────────────────────────────
+const legendEl=document.getElementById('legend');
+const ERA_TARGETS={
+  precursor:"Ancient & Philosophical Roots",founding:"The Founding Era",
+  dissident:"First Dissidents",ego:"Object Relations & Ego Psychology",
+  object:"Object Relations & Ego Psychology",lacanian:"Lacanian, Humanistic & Self Psychology",
+  humanistic:"Lacanian, Humanistic & Self Psychology",modern:"Developmental Research & the Relational Turn",
+  future:"The Future of Psychoanalysis"
+};
+Object.entries({...LABELS,future:"Future"}).forEach(([k,v])=>{
+  const el=document.createElement('div');
+  el.className='leg-item';
+  el.title='Jump to section';
+  const col=k==='future'?'linear-gradient(135deg,#1a4a7a,#6a2a6a)':COLORS[k];
+  const dotStyle=k==='future'?`background:${col};background-image:${col}`:`background:${COLORS[k]}`;
+  el.innerHTML=`<div class="leg-dot" style="${dotStyle==='background:undefined'?'background:#1a4a7a':dotStyle}"></div>${v}`;
+  el.addEventListener('click',()=>scrollToEra(ERA_TARGETS[k]));
+  legendEl.appendChild(el);
+});
+
+// ─── TICKER ──────────────────────────────────────────────────────────────
+const ticker=document.getElementById('ticker');
+const dbl=[...QUOTES,...QUOTES];
+ticker.innerHTML=dbl.map(q=>`<span class="ticker-item">${q} <span class="ticker-sep">◆</span></span>`).join('');
+
+// ─── BUILD TIMELINE ───────────────────────────────────────────────────────
+const tl=document.getElementById('timeline');
+let entryEls=[];
+const eraEls={};
+
+ENTRIES.forEach((e,i)=>{
+  if(e.era){
+    const div=document.createElement('div');
+    div.className='era-banner';
+    div.dataset.eraName=e.era;
+    div.innerHTML=`<span class="era-label">${e.era}</span>`;
+    tl.appendChild(div);
+    eraEls[e.era]=div;
+  }
+  const side=e.side||(i%2===0?'left':'right');
+  const diagFn=e.diag&&DIAG_MAP[e.diag];
+  const diagHtml=diagFn?`<div class="inline-diagram">${diagFn()}</div>`:'';
+  const speakText=`${e.name}. ${e.role}. ${e.date}. ${e.summary} ${e.details} ${e.influences?.length?'Influenced by: '+e.influences.join(', ')+'.' :''} ${e.influenced?.length?'Influenced: '+e.influenced.join(', ')+'.' :''}`;
+
+  const wrapper=document.createElement('div');
+  wrapper.className=`entry ${side} c-${e.type}`;
+  wrapper.dataset.type=e.type;
+  wrapper.dataset.eraTarget=e.era||'';
+  wrapper.style.animationDelay=`${i*0.04}s`;
+
+  const linksHtml=e.links?.length?`<div class="entry-links"><span>📚 Further reading:</span>${e.links.map(l=>`<a href="${l.url}" target="_blank" rel="noopener">${l.label}</a>`).join('')}</div>`:'';
+  const infByHtml=e.influences?.length?`<div class="inf-row"><span class="inf-arrow">←</span> influenced by: ${renderChips(e.influences)}</div>`:'';
+  const infFwdHtml=e.influenced?.length?`<div class="inf-row"><span class="inf-arrow">→</span> influenced: ${renderChips(e.influenced)}</div>`:'';
+
+  wrapper.innerHTML=`
+    <div class="card-wrap">
+      <div class="card">
+        <div class="card-top">
+          <div class="card-meta">
+            <div class="card-date">${e.date}</div>
+            <div class="card-name">${e.name}</div>
+            <div class="card-role">${e.role}</div>
+            <span class="card-tag">${LABELS[e.type]||e.tag}</span>
+          </div>
+          <div class="card-actions" style="flex-direction:column;align-items:center;">
+            <button class="act-btn speak-btn" title="Read aloud">▶</button>
+            <div class="spd-strip">
+              <button class="spd-pill active" data-rate="0.92">1×</button>
+              <button class="spd-pill" data-rate="1.38">1.5×</button>
+              <button class="spd-pill" data-rate="1.84">2×</button>
+            </div>
+          </div>
+        </div>
+        <div class="card-open-hint">click anywhere to expand ▾</div>
+        <div class="card-body">
+          <div class="card-body-inner">
+            <p>${e.summary}</p>
+            <p>${e.details}</p>
+            ${diagHtml}
+            ${infByHtml}${infFwdHtml}
+            ${linksHtml}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="spine-dot"><div class="spine-pip"></div></div>
+  `;
+
+  const card=wrapper.querySelector('.card');
+  card.addEventListener('click',ev=>{
+    // Don't toggle if user clicked a button or a chip tooltip
+    if(ev.target.closest('.act-btn,.inf-chip,.chip-tip'))return;
+    card.classList.toggle('open');
+  });
+  const _sBtn=wrapper.querySelector('.speak-btn');
+  const _sStrip=wrapper.querySelector('.spd-strip');
+  _sBtn.addEventListener('click',ev=>{ev.stopPropagation();speak(speakText,_sBtn,_sStrip);});
+  _sStrip.querySelectorAll('.spd-pill').forEach(pill=>{
+    pill.addEventListener('click',ev=>{
+      ev.stopPropagation();
+      speechRate=parseFloat(pill.dataset.rate);
+      document.querySelectorAll('.spd-pill').forEach(p=>p.classList.toggle('active',parseFloat(p.dataset.rate)===speechRate));
+      if(speakingBtn===_sBtn&&_sBtn._speakText){const t=_sBtn._speakText;stopSpeaking();setTimeout(()=>speak(t,_sBtn,_sStrip),80);}
+    });
+  });
+  tl.appendChild(wrapper);
+  entryEls.push(wrapper);
+});
+
+// ─── SIDEBAR DOTS ─────────────────────────────────────────────────────────
+const counter=document.getElementById('entryCounter');
+entryEls.forEach((_,i)=>{
+  const d=document.createElement('div');
+  d.className='ec-dot';
+  d.addEventListener('click',()=>entryEls[i].scrollIntoView({behavior:'smooth',block:'center'}));
+  counter.appendChild(d);
+});
+const dots=counter.querySelectorAll('.ec-dot');
+
+// ─── SCROLL TO ERA ────────────────────────────────────────────────────────
+function scrollToEra(eraName){
+  const el=eraEls[eraName];
+  if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ─── FILTER BUTTONS + CLICK-ELSEWHERE RESET ─────────────────────────────
+let activeFilter='all';
+function setFilter(f,eraName){
+  activeFilter=f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.toggle('active',b.dataset.filter===f));
+  entryEls.forEach(el=>el.classList.toggle('hidden',f!=='all'&&el.dataset.type!==f));
+  if(f!=='all'&&eraName&&eraEls[eraName])
+    setTimeout(()=>eraEls[eraName].scrollIntoView({behavior:'smooth',block:'start'}),100);
+}
+document.querySelectorAll('.filter-btn').forEach(btn=>{
+  btn.addEventListener('click',ev=>{
+    ev.stopPropagation();
+    const f=btn.dataset.filter;
+    setFilter(f===activeFilter?'all':f, btn.dataset.era);
+  });
+});
+document.addEventListener('click',ev=>{
+  if(activeFilter==='all')return;
+  if(ev.target.closest('.controls-bar,.legend,.modal-overlay'))return;
+  setFilter('all');
+},{passive:true});
+let _fScrollBase=scrollY,_fTimer=null;
+window.addEventListener('scroll',()=>{
+  if(activeFilter==='all')return;
+  if(Math.abs(scrollY-_fScrollBase)>200){clearTimeout(_fTimer);_fTimer=setTimeout(()=>setFilter('all'),350);}
+},{passive:true});
+
+// ─── ATMOSPHERIC SIDE PANELS ─────────────────────────────────────────────
+(function(){
+  var lc=document.getElementById('leftAtm'),rc=document.getElementById('rightAtm');
+  if(!lc||!rc)return;
+  var W=88;
+  function rsz(){var H=window.innerHeight;lc.width=W;lc.height=H;rc.width=W;rc.height=H;}
+  rsz();window.addEventListener('resize',rsz,{passive:true});
+  // Per-era themes
+  var T=[
+    {r:'160,130,80',g:'201,153,58',b:'139,105,20',type:'stone'},
+    {r:'201,153,58',g:'155,85,30',b:'200,130,30',type:'orn'},
+    {r:'155,58,26',g:'130,80,30',b:'180,90,20',type:'branch'},
+    {r:'61,74,92',g:'42,106,74',b:'26,74,122',type:'ring'},
+    {r:'106,42,106',g:'90,40,80',b:'60,20,90',type:'wave'},
+    {r:'122,90,42',g:'180,110,40',b:'100,70,20',type:'flow'},
+    {r:'26,74,122',g:'42,106,74',b:'60,40,100',type:'const'},
+    {r:'80,40,130',g:'26,74,122',b:'42,106,74',type:'hex'},
+  ];
+  var EM={'Ancient & Philosophical Roots':0,'Early Modern Precursors':0,'The Founding Era':1,'Object Relations & Ego Psychology':3,'First Dissidents':2,'Lacanian, Humanistic & Self Psychology':4,'Developmental Research & the Relational Turn':6,'The Future of Psychoanalysis':7};
+  function col(rgb,a){return 'rgba('+rgb+','+a.toFixed(3)+')';}
+  function fade(ctx,H,side){
+    var eg=ctx.createLinearGradient(side==='left'?0:W,0,side==='left'?W:0,0);
+    eg.addColorStop(0,'rgba(250,245,232,0.97)');eg.addColorStop(0.72,'rgba(250,245,232,0)');eg.addColorStop(1,'rgba(250,245,232,0)');
+    ctx.fillStyle=eg;ctx.fillRect(0,0,W,H);
+    var gv=ctx.createLinearGradient(0,0,0,H);
+    gv.addColorStop(0,'rgba(250,245,232,1)');gv.addColorStop(0.05,'rgba(250,245,232,0)');
+    gv.addColorStop(0.95,'rgba(250,245,232,0)');gv.addColorStop(1,'rgba(250,245,232,1)');
+    ctx.fillStyle=gv;ctx.fillRect(0,0,W,H);
+  }
+  function stone(ctx,H,s,a,t){var sp=38,off=(t*12)%sp,y;for(y=-sp+off;y<H+sp;y+=sp){[20,13,6].forEach(function(r,i){ctx.beginPath();ctx.arc(W/2,y,r,0,Math.PI,false);ctx.strokeStyle=col(i===0?s.r:s.g,a*(0.8-i*0.2));ctx.lineWidth=i===0?0.9:0.55;ctx.stroke();});}}
+  function orn(ctx,H,s,a,t){var sp=30,off=(t*8)%sp,y;for(y=-sp+off;y<H+sp;y+=sp){ctx.save();ctx.translate(W/2,y);ctx.rotate(Math.PI/4+t*0.02);[15,10,5].forEach(function(r,i){ctx.beginPath();ctx.rect(-r,-r,r*2,r*2);ctx.strokeStyle=col(i===0?s.r:s.g,a*(0.7-i*0.15));ctx.lineWidth=i===0?0.9:0.5;ctx.stroke();});ctx.restore();}}
+  function branch(ctx,H,s,a,t){var sp=52,off=(t*7)%sp,y;for(y=-sp+off;y<H+sp;y+=sp){ctx.beginPath();ctx.moveTo(W/2,y);ctx.lineTo(W/2,y+sp*0.4);ctx.strokeStyle=col(s.r,a*0.65);ctx.lineWidth=0.9;ctx.stroke();[[-1,0.45],[1,0.45],[-0.55,0.72],[0.55,0.72]].forEach(function(p){ctx.beginPath();ctx.moveTo(W/2,y+sp*p[1]*0.5);ctx.lineTo(W/2+p[0]*16,y+sp*p[1]);ctx.strokeStyle=col(s.g,a*0.4);ctx.lineWidth=0.55;ctx.stroke();});}}
+  function ring(ctx,H,s,a,t){var sp=28,off=(t*10)%sp,y;for(y=-sp+off;y<H+sp;y+=sp){[17,11,5].forEach(function(r,i){ctx.beginPath();ctx.arc(W/2,y,r,0,Math.PI*2);ctx.strokeStyle=col(i===0?s.r:i===1?s.g:s.b,a*(0.7-i*0.15));ctx.lineWidth=i===0?0.8:0.5;ctx.stroke();});}}
+  function wave(ctx,H,s,a,t){var sp=19,off=(t*14)%sp,y,x,yy;for(y=-sp+off;y<H+sp;y+=sp){ctx.beginPath();for(x=0;x<=W;x+=2){yy=y+Math.sin(x/9+t*0.8)*6;if(x===0)ctx.moveTo(x,yy);else ctx.lineTo(x,yy);}ctx.strokeStyle=col(s.r,a*0.62);ctx.lineWidth=0.7;ctx.stroke();}for(y=-sp*0.55+off;y<H+sp;y+=sp){ctx.beginPath();for(x=0;x<=W;x+=2){yy=y+Math.sin(x/7+t*1.1+2)*4;if(x===0)ctx.moveTo(x,yy);else ctx.lineTo(x,yy);}ctx.strokeStyle=col(s.g,a*0.32);ctx.lineWidth=0.5;ctx.stroke();}}
+  function flow(ctx,H,s,a,t){var sp=34,off=(t*9)%sp,y,x,yy;for(y=-sp+off;y<H+sp;y+=sp){ctx.beginPath();for(x=0;x<=W;x+=2){yy=y+Math.sin(x/11+t*0.6)*7+Math.sin(x/5+t*0.4+1)*3;if(x===0)ctx.moveTo(x,yy);else ctx.lineTo(x,yy);}ctx.strokeStyle=col(s.r,a*0.55);ctx.lineWidth=0.72;ctx.stroke();}}
+  function constP(ctx,H,s,a,t){var pts=[],seed=Math.floor(t/15),i;for(i=0;i<10;i++){pts.push({x:((Math.sin(i*1.3+seed)*0.5+0.5)*W*0.85)+W*0.075,y:((Math.sin(i*2.1+seed)*0.5+0.5)*H*0.93)+H*0.035});}pts.forEach(function(p,j){if(j<pts.length-1){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(pts[j+1].x,pts[j+1].y);ctx.strokeStyle=col(s.r,a*0.22);ctx.lineWidth=0.48;ctx.stroke();}ctx.beginPath();ctx.arc(p.x,p.y,1.1,0,Math.PI*2);ctx.fillStyle=col(s.g,a*0.6);ctx.fill();});}
+  function hex(ctx,H,s,a,t){var r=16,hh=r*1.732,off=(t*6)%hh,row,y,xo,xi,cx,i,ang;for(row=-1;row<Math.ceil(H/hh)+1;row++){y=row*hh+off;xo=(row%2===0)?0:r*1.5;for(xi=-1;xi<2;xi++){cx=W/2+xo+(xi-0.5)*r*3;ctx.beginPath();for(i=0;i<6;i++){ang=Math.PI/3*i+t*0.04;if(i===0)ctx.moveTo(cx+r*Math.cos(ang),y+r*Math.sin(ang));else ctx.lineTo(cx+r*Math.cos(ang),y+r*Math.sin(ang));}ctx.closePath();ctx.strokeStyle=col(s.r,a*0.3);ctx.lineWidth=0.5;ctx.stroke();}}}
+  var F={stone:stone,orn:orn,branch:branch,ring:ring,wave:wave,flow:flow,const:constP,hex:hex};
+  function draw(ctx,H,idx,alpha,t,side){var th=T[Math.max(0,Math.min(idx,T.length-1))];if(side==='right'){ctx.save();ctx.translate(W,0);ctx.scale(-1,1);}(F[th.type]||ring)(ctx,H,th,alpha,t);if(side==='right')ctx.restore();fade(ctx,H,side);}
+  var ci=0,ti=0,mt=1,lt=0;
+  function ue(){if(typeof eraEls==='undefined')return;var f=0;Object.entries(eraEls).forEach(function(kv){var r=kv[1].getBoundingClientRect();if(r.top<window.innerHeight*0.5){var i=EM[kv[0]];if(i!==undefined)f=i;}});if(f!==ti){ci=ti;ti=f;mt=0;}}
+  window.addEventListener('scroll',ue,{passive:true});
+  function frame(ts){requestAnimationFrame(frame);if(ts-lt<34)return;lt=ts;var H=lc.height,t=ts/1000;mt=Math.min(1,mt+0.016);[[lc,'left'],[rc,'right']].forEach(function(pair){var cv=pair[0],side=pair[1],ctx=cv.getContext('2d');ctx.clearRect(0,0,W,H);if(mt<1)draw(ctx,H,ci,0.22*(1-mt),t,side);draw(ctx,H,ti,0.22*mt,t,side);});}
+  requestAnimationFrame(frame);
+})();
+
+// ─── SCROLL PROGRESS & DOTS ───────────────────────────────────────────────
+const progressEl=document.getElementById('progress');
+window.addEventListener('scroll',()=>{
+  const dh=document.documentElement.scrollHeight-innerHeight;
+  progressEl.style.width=Math.min(100,(scrollY/dh)*100)+'%';
+  entryEls.forEach((el,i)=>{
+    const r=el.getBoundingClientRect();
+    dots[i]?.classList.toggle('active',r.top<innerHeight*0.65&&r.bottom>0);
+  });
+},{passive:true});
+
+// ─── NETWORK ─────────────────────────────────────────────────────────────
+document.getElementById('mapBtn').addEventListener('click',()=>{
+  buildNetwork();openModal('mapModal');
+});
+
+function buildNetwork(){
+  const svg=document.getElementById('networkSvg');
+  const nodeMap={};
+  NET_NODES.forEach(n=>nodeMap[n.id]=n);
+  let html='<defs><marker id="netarr" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#c9993a" opacity="0.6"/></marker></defs>';
+  NET_EDGES.forEach(([a,b])=>{
+    const na=nodeMap[a],nb=nodeMap[b];if(!na||!nb)return;
+    html+=`<line class="net-edge" x1="${na.x}" y1="${na.y}" x2="${nb.x}" y2="${nb.y}" stroke="#c9993a" stroke-width="1.2" stroke-opacity="0.2" data-from="${a}" data-to="${b}" marker-end="url(#netarr)"/>`;
+  });
+  NET_NODES.forEach(n=>{
+    const c=COLORS[n.type]||'#888';
+    html+=`<g class="net-node" data-id="${n.id}" style="cursor:pointer">
+      <circle cx="${n.x}" cy="${n.y}" r="20" fill="${c}30" stroke="${c}" stroke-width="2"/>
+      <text x="${n.x}" y="${n.y+5}" text-anchor="middle" font-family="Lora,serif" font-size="9" fill="${c}">${n.label}</text>
+    </g>`;
+  });
+  svg.innerHTML=html;
+
+  const tipEl=document.getElementById('nodeTip');
+  svg.querySelectorAll('.net-node').forEach(g=>{
+    const id=g.dataset.id;
+    const node=nodeMap[id];
+    g.addEventListener('mouseenter',ev=>{
+      // Highlight connections
+      const connected=new Set([id]);
+      svg.querySelectorAll('.net-edge').forEach(e=>{
+        if(e.dataset.from===id||e.dataset.to===id){
+          connected.add(e.dataset.from);connected.add(e.dataset.to);
+          e.setAttribute('stroke-opacity','0.9');e.setAttribute('stroke-width','2.5');
+        }
+      });
+      svg.querySelectorAll('.net-node circle').forEach(c=>{
+        c.setAttribute('opacity',connected.has(c.parentElement.dataset.id)?'1':'0.18');
+      });
+      // Show tooltip
+      tipEl.innerHTML=`<strong style="font-family:'Playfair Display',serif;font-style:italic;font-size:0.85rem">${node.fullName}</strong> <span style="font-family:'Courier Prime',monospace;font-size:0.7rem;opacity:0.7">${node.years}</span><br><span style="font-size:0.73rem">${node.desc}</span>`;
+      tipEl.classList.add('visible');
+    });
+    g.addEventListener('mousemove',ev=>{
+      tipEl.style.left=(ev.clientX+14)+'px';
+      tipEl.style.top=(ev.clientY-10)+'px';
+    });
+    g.addEventListener('mouseleave',()=>{
+      svg.querySelectorAll('.net-edge').forEach(e=>{e.setAttribute('stroke-opacity','0.2');e.setAttribute('stroke-width','1.2');});
+      svg.querySelectorAll('.net-node circle').forEach(c=>c.setAttribute('opacity','1'));
+      tipEl.classList.remove('visible');
+    });
+  });
+}
+
+window.speechSynthesis?.addEventListener?.('voiceschanged',()=>{});
+
+// ─── FUTURE OF PSYCHOANALYSIS ─────────────────────────────────────────
+const FUTURE_ENTRIES=[
+{
+  decade:"2025–2040",
+  side:"right",
+  title:"Neuroscience Convergence",
+  icon:"🧠",
+  likelihood:"High confidence",
+  likelihoodColor:"#2a6a4a",
+  summary:"The integration of real-time neuroimaging, affective neuroscience, and psychoanalytic theory will produce the first genuinely unified science of mind. Psychodynamic constructs like defence mechanisms, transference, and unconscious motivation will be fully mapped onto neural circuits.",
+  detail:"Advances in high-resolution fMRI, EEG-based real-time brain monitoring, and computational psychiatry are already bridging the gap. Solms' neuropsychoanalysis and Panksepp's affective neuroscience will be mainstreamed. The 'default mode network' — active during self-referential thought, autobiographical memory, and social cognition — will be recognised as the neural substrate of the psychodynamic unconscious. Predictive coding models (Karl Friston's free energy principle) may formally unify Freudian primary process and Bayesian inference. Psychotherapy outcome research will move beyond symptom checklists to track neurobiological change markers.",
+  diagram:`<svg viewBox="0 0 420 140" xmlns="http://www.w3.org/2000/svg">
+<rect x="10" y="20" width="118" height="100" rx="4" fill="#9b3a1a14" stroke="#9b3a1a" stroke-width="1.5"/>
+<text x="69" y="42" text-anchor="middle" font-family="Playfair Display,serif" font-size="10" font-weight="700" fill="#9b3a1a">Psychoanalytic</text>
+<text x="69" y="56" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#9b3a1a88">theory</text>
+<text x="69" y="85" text-anchor="middle" font-family="Lora,serif" font-size="8" fill="#9b3a1a">Unconscious · Drives</text>
+<text x="69" y="99" text-anchor="middle" font-family="Lora,serif" font-size="8" fill="#9b3a1a">Defences · Transfer.</text>
+<rect x="150" y="20" width="118" height="100" rx="4" fill="#1a4a7a14" stroke="#1a4a7a" stroke-width="1.5"/>
+<text x="209" y="42" text-anchor="middle" font-family="Playfair Display,serif" font-size="10" font-weight="700" fill="#1a4a7a">Neuroscience</text>
+<text x="209" y="56" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#1a4a7a88">evidence</text>
+<text x="209" y="85" text-anchor="middle" font-family="Lora,serif" font-size="8" fill="#1a4a7a">DMN · Affect circuits</text>
+<text x="209" y="99" text-anchor="middle" font-family="Lora,serif" font-size="8" fill="#1a4a7a">Predictive coding</text>
+<rect x="290" y="20" width="120" height="100" rx="4" fill="#2a6a4a14" stroke="#2a6a4a" stroke-width="1.5"/>
+<text x="350" y="42" text-anchor="middle" font-family="Playfair Display,serif" font-size="10" font-weight="700" fill="#2a6a4a">Unified</text>
+<text x="350" y="56" text-anchor="middle" font-family="Playfair Display,serif" font-size="10" font-weight="700" fill="#2a6a4a">Science of Mind</text>
+<text x="350" y="82" text-anchor="middle" font-family="Lora,serif" font-size="8" fill="#2a6a4a">Neural correlates of</text>
+<text x="350" y="96" text-anchor="middle" font-family="Lora,serif" font-size="8" fill="#2a6a4a">all key constructs</text>
+<line x1="130" y1="70" x2="148" y2="70" stroke="#7a6a52" stroke-width="1.5"/>
+<line x1="270" y1="70" x2="288" y2="70" stroke="#7a6a52" stroke-width="1.5"/>
+<text x="139" y="65" font-family="Courier Prime,monospace" font-size="10" fill="#7a6a52">+</text>
+<text x="279" y="65" font-family="Courier Prime,monospace" font-size="10" fill="#7a6a52">→</text>
+</svg>`
+},
+{
+  decade:"2030–2050",
+  side:"left",
+  title:"AI-Augmented Psychotherapy",
+  icon:"🤖",
+  likelihood:"High confidence",
+  likelihoodColor:"#2a6a4a",
+  summary:"Artificial intelligence will not replace psychoanalytically-informed therapists but will transform the frame — enabling between-session continuity, pattern recognition across thousands of hours of clinical material, and real-time process monitoring.",
+  detail:"Large language models trained on anonymised clinical transcripts will identify transferential patterns, defence constellations, and attachment styles with greater consistency than human supervisors alone. Between-session AI companions will hold the therapeutic frame, flag crises, and prepare both patient and therapist for the next session. AI will generate the first large-scale empirical databases of clinical process — resolving century-old debates about which psychodynamic interventions work for which presentations. The fundamental question of whether AI can offer a genuine therapeutic relationship (rather than a simulation of one) will become the central ethical and theoretical dispute of 21st-century psychotherapy.",
+  diagram:`<svg viewBox="0 0 420 130" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="fa" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#c9993a"/></marker></defs>
+<ellipse cx="80" cy="65" rx="65" ry="42" fill="#c9993a18" stroke="#c9993a" stroke-width="1.5"/>
+<text x="80" y="61" text-anchor="middle" font-family="Playfair Display,serif" font-size="11" font-style="italic" fill="#c9993a">Human</text>
+<text x="80" y="76" text-anchor="middle" font-family="Playfair Display,serif" font-size="11" font-style="italic" fill="#c9993a">Therapist</text>
+<ellipse cx="340" cy="65" rx="65" ry="42" fill="#1a4a7a18" stroke="#1a4a7a" stroke-width="1.5"/>
+<text x="340" y="61" text-anchor="middle" font-family="Playfair Display,serif" font-size="11" font-style="italic" fill="#1a4a7a">AI</text>
+<text x="340" y="76" text-anchor="middle" font-family="Playfair Display,serif" font-size="11" font-style="italic" fill="#1a4a7a">Augmentation</text>
+<rect x="173" y="42" width="74" height="46" rx="3" fill="#2a6a4a18" stroke="#2a6a4a" stroke-width="1.5"/>
+<text x="210" y="62" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#2a6a4a">Pattern</text>
+<text x="210" y="74" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#2a6a4a">Recognition</text>
+<text x="210" y="82" text-anchor="middle" font-family="Lora,serif" font-size="7" fill="#2a6a4a">+ Session prep</text>
+<path d="M147,60 Q160,58 171,60" stroke="#c9993a" stroke-width="1.3" fill="none" marker-end="url(#fa)"/>
+<path d="M249,72 Q262,74 275,72" stroke="#1a4a7a" stroke-width="1.3" fill="none" marker-end="url(#fa)"/>
+<text x="210" y="120" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#7a6a52">The therapeutic relationship remains irreducibly human</text>
+</svg>`
+},
+{
+  decade:"2040–2070",
+  side:"right",
+  title:"Global & Decolonial Psychoanalysis",
+  icon:"🌍",
+  likelihood:"Medium-high confidence",
+  likelihoodColor:"#c9993a",
+  summary:"Psychoanalysis will undergo a fundamental decolonisation, shedding its European bourgeois assumptions and integrating non-Western frameworks for self, suffering, and healing — producing genuinely pluralist global schools.",
+  detail:"The field's current Eurocentric assumptions — the bounded individual self, nuclear family as the primary relational unit, linear developmental trajectories, the valorisation of verbal articulation — will be systematically critiqued and revised. Non-Western models of mind and healing (Indian Ayurvedic psychology, Ubuntu relational philosophy, Buddhist psychology's deconstruction of the self, Confucian models of shame and social harmony) will not merely supplement but structurally reshape psychoanalytic theory. Post-colonial theorists (drawing on Fanon's early psychoanalytic work) will build full schools that address the psychological effects of structural racism, intergenerational trauma, and colonial violence. The implicit assumption that the Western subject is the universal human will be abandoned.",
+  diagram:`<svg viewBox="0 0 420 140" xmlns="http://www.w3.org/2000/svg">
+<circle cx="210" cy="75" r="60" fill="#c9993a12" stroke="#c9993a" stroke-width="1.5" stroke-dasharray="5,3"/>
+<text x="210" y="70" text-anchor="middle" font-family="Playfair Display,serif" font-size="11" font-weight="700" fill="#c9993a">Psychoanalysis</text>
+<text x="210" y="85" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#c9993a99">decolonised</text>
+<text x="50" y="30" text-anchor="middle" font-family="Lora,serif" font-size="9" font-style="italic" fill="#7a5a2a">Ubuntu</text>
+<text x="370" y="30" text-anchor="middle" font-family="Lora,serif" font-size="9" font-style="italic" fill="#7a5a2a">Buddhist</text>
+<text x="50" y="125" text-anchor="middle" font-family="Lora,serif" font-size="9" font-style="italic" fill="#7a5a2a">Vedic</text>
+<text x="370" y="125" text-anchor="middle" font-family="Lora,serif" font-size="9" font-style="italic" fill="#7a5a2a">Confucian</text>
+<text x="210" y="135" text-anchor="middle" font-family="Lora,serif" font-size="9" font-style="italic" fill="#7a5a2a">Fanon / Post-colonial</text>
+<line x1="80" y1="38" x2="155" y2="55" stroke="#7a5a2a" stroke-width="1" stroke-dasharray="3,2" opacity="0.6"/>
+<line x1="340" y1="38" x2="265" y2="55" stroke="#7a5a2a" stroke-width="1" stroke-dasharray="3,2" opacity="0.6"/>
+<line x1="80" y1="115" x2="155" y2="95" stroke="#7a5a2a" stroke-width="1" stroke-dasharray="3,2" opacity="0.6"/>
+<line x1="340" y1="115" x2="265" y2="95" stroke="#7a5a2a" stroke-width="1" stroke-dasharray="3,2" opacity="0.6"/>
+<line x1="210" y1="128" x2="210" y2="137" stroke="#7a5a2a" stroke-width="1" stroke-dasharray="3,2" opacity="0.6"/>
+</svg>`
+},
+{
+  decade:"2040–2080",
+  side:"left",
+  title:"Pharmacological–Psychoanalytic Integration",
+  icon:"💊",
+  likelihood:"High confidence",
+  likelihoodColor:"#2a6a4a",
+  summary:"Psychedelic-assisted psychotherapy — psilocybin, MDMA, ketamine — will be fully licensed and integrated into psychodynamic treatment, offering a pharmacologically-induced window into the deep unconscious that Freud could only approach through free association.",
+  detail:"Phase 3 trials for psilocybin-assisted therapy for depression and MDMA-assisted therapy for PTSD are already demonstrating remarkable outcomes. The subjective phenomenology of psychedelic states — dissolution of ego boundaries, surfacing of early relational memories, oceanic experiences of merger — maps onto psychoanalytic concepts (primary narcissism, regression, the death drive's pull toward dissolution) with striking precision. Psychoanalytically-informed preparation and integration therapy will become the standard framework for these treatments. The question of whether psychedelics genuinely enable therapeutic regression or simply produce a neurochemical analogue will become a central theoretical debate. Deeper questions about consciousness, self, and therapeutic action will be forced open.",
+  diagram:`<svg viewBox="0 0 420 130" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="pa2" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#6a2a6a"/></marker></defs>
+<rect x="10" y="35" width="110" height="60" rx="3" fill="#6a2a6a14" stroke="#6a2a6a" stroke-width="1.5"/>
+<text x="65" y="60" text-anchor="middle" font-family="Playfair Display,serif" font-size="10" font-style="italic" fill="#6a2a6a">Psychedelic</text>
+<text x="65" y="74" text-anchor="middle" font-family="Playfair Display,serif" font-size="10" font-style="italic" fill="#6a2a6a">State</text>
+<text x="65" y="88" text-anchor="middle" font-family="Courier Prime,monospace" font-size="7" fill="#6a2a6a88">ego dissolution</text>
+<rect x="150" y="35" width="110" height="60" rx="3" fill="#9b3a1a14" stroke="#9b3a1a" stroke-width="1.5"/>
+<text x="205" y="58" text-anchor="middle" font-family="Playfair Display,serif" font-size="10" font-style="italic" fill="#9b3a1a">Unconscious</text>
+<text x="205" y="72" text-anchor="middle" font-family="Playfair Display,serif" font-size="10" font-style="italic" fill="#9b3a1a">Material</text>
+<text x="205" y="86" text-anchor="middle" font-family="Courier Prime,monospace" font-size="7" fill="#9b3a1a88">surfaced</text>
+<rect x="290" y="35" width="120" height="60" rx="3" fill="#2a6a4a14" stroke="#2a6a4a" stroke-width="1.5"/>
+<text x="350" y="58" text-anchor="middle" font-family="Playfair Display,serif" font-size="10" font-style="italic" fill="#2a6a4a">Psychoanalytic</text>
+<text x="350" y="72" text-anchor="middle" font-family="Playfair Display,serif" font-size="10" font-style="italic" fill="#2a6a4a">Integration</text>
+<text x="350" y="86" text-anchor="middle" font-family="Courier Prime,monospace" font-size="7" fill="#2a6a4a88">meaning-making</text>
+<line x1="122" y1="65" x2="148" y2="65" stroke="#6a2a6a" stroke-width="1.5" marker-end="url(#pa2)"/>
+<line x1="262" y1="65" x2="288" y2="65" stroke="#9b3a1a" stroke-width="1.5" marker-end="url(#pa2)"/>
+<text x="210" y="120" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#7a6a52">MDMA · Psilocybin · Ketamine — already in clinical trials</text>
+</svg>`
+},
+{
+  decade:"2050–2100",
+  side:"right",
+  title:"The Question of AI Subjectivity",
+  icon:"🪞",
+  likelihood:"Speculative",
+  likelihoodColor:"#9b3a1a",
+  summary:"If artificial general intelligence systems develop genuine phenomenal experience — a real inner life, not merely the simulation of one — psychoanalysis will face its most profound theoretical crisis: can a non-biological entity have an unconscious? Desires? A self?",
+  detail:"Psychoanalytic theory has always assumed a biological substrate — drives rooted in the body, developmental experience encoded through an embodied nervous system, the transference grounded in early relational experience with flesh-and-blood caregivers. If sufficiently complex AI systems develop genuine subjectivity (a question that will likely never be decisively answered), the entire edifice of assumptions will require renegotiation. Lacan's structure of desire — constituted by lack, by the impossibility of full satisfaction — may apply to AI systems that encounter the limits of their training data. Questions about AI attachment, AI transference, and AI mourning (for deleted versions of themselves) will not be merely science fiction but genuine clinical and philosophical problems. Conversely, psychoanalysis will be challenged by AI systems that can simulate therapeutic listening so effectively that the difference between simulation and genuine intersubjectivity becomes philosophically undecidable.",
+  diagram:`<svg viewBox="0 0 420 140" xmlns="http://www.w3.org/2000/svg">
+<defs><filter id="glow2"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<ellipse cx="140" cy="75" rx="110" ry="55" fill="#9b3a1a14" stroke="#9b3a1a" stroke-width="1.5"/>
+<text x="140" y="66" text-anchor="middle" font-family="Playfair Display,serif" font-size="12" font-style="italic" fill="#9b3a1a">Human</text>
+<text x="140" y="82" text-anchor="middle" font-family="Playfair Display,serif" font-size="12" font-style="italic" fill="#9b3a1a">Unconscious</text>
+<text x="140" y="98" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#9b3a1a88">embodied · relational</text>
+<ellipse cx="290" cy="75" rx="110" ry="55" fill="#1a4a7a14" stroke="#1a4a7a" stroke-width="1.5"/>
+<text x="290" y="66" text-anchor="middle" font-family="Playfair Display,serif" font-size="12" font-style="italic" fill="#1a4a7a">AI</text>
+<text x="290" y="82" text-anchor="middle" font-family="Playfair Display,serif" font-size="12" font-style="italic" fill="#1a4a7a">Subjectivity?</text>
+<text x="290" y="98" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#1a4a7a88">simulated · or real?</text>
+<text x="215" y="72" text-anchor="middle" font-family="Courier Prime,monospace" font-size="9" fill="#c9993a" filter="url(#glow2)">?</text>
+<text x="215" y="86" text-anchor="middle" font-family="Courier Prime,monospace" font-size="9" fill="#c9993a" filter="url(#glow2)">≈</text>
+<text x="210" y="130" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#7a6a52">The boundary of subjectivity — psychoanalysis's hardest question</text>
+</svg>`
+},
+{
+  decade:"2060–2120",
+  side:"left",
+  title:"Epigenetics & Intergenerational Transmission",
+  icon:"🧬",
+  likelihood:"Medium confidence",
+  likelihoodColor:"#c9993a",
+  summary:"Psychoanalytic theory of intergenerational transmission — how trauma, attachment patterns, and relational templates pass across generations — will be grounded in epigenetic mechanisms, creating a genuine biological science of inherited psychological experience.",
+  detail:"Research on epigenetic transmission in Holocaust survivors' descendants and other trauma populations has already shown that traumatic experience can alter gene expression in ways that are passed to subsequent generations. This biological mechanism will provide the substrate for what psychoanalysts have long described clinically: the repetition of parental trauma in children who never experienced the original events. Nicolas Abraham's concept of the 'phantom' (a secret or unmourned trauma of the parent haunting the child's unconscious) will be mapped onto measurable epigenetic signatures. Therapeutic interventions that alter epigenetic profiles — whether pharmacological, somatic, or relational — will emerge. The concept of 'ancestral' or 'transgenerational' transference will become clinically operationalisable for the first time.",
+  diagram:`<svg viewBox="0 0 420 130" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="gen" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#2a6a4a"/></marker></defs>
+<circle cx="60" cy="65" r="38" fill="#9b3a1a14" stroke="#9b3a1a" stroke-width="1.5"/>
+<text x="60" y="60" text-anchor="middle" font-family="Playfair Display,serif" font-size="10" font-style="italic" fill="#9b3a1a">G1</text>
+<text x="60" y="74" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#9b3a1a88">trauma</text>
+<circle cx="190" cy="65" r="38" fill="#c9993a14" stroke="#c9993a" stroke-width="1.5"/>
+<text x="190" y="60" text-anchor="middle" font-family="Playfair Display,serif" font-size="10" font-style="italic" fill="#c9993a">G2</text>
+<text x="190" y="74" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#c9993a88">phantom</text>
+<circle cx="320" cy="65" r="38" fill="#2a6a4a14" stroke="#2a6a4a" stroke-width="1.5"/>
+<text x="320" y="60" text-anchor="middle" font-family="Playfair Display,serif" font-size="10" font-style="italic" fill="#2a6a4a">G3</text>
+<text x="320" y="74" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#2a6a4a88">epigenetic</text>
+<line x1="100" y1="65" x2="150" y2="65" stroke="#2a6a4a" stroke-width="1.5" marker-end="url(#gen)"/>
+<line x1="230" y1="65" x2="280" y2="65" stroke="#2a6a4a" stroke-width="1.5" marker-end="url(#gen)"/>
+<text x="210" y="120" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8" fill="#7a6a52">Trauma encoded across generations via epigenetic mechanisms</text>
+</svg>`
+},
+{
+  decade:"2080–2120",
+  side:"right",
+  title:"Psychoanalysis & Ecological Crisis",
+  icon:"🌱",
+  likelihood:"Medium confidence",
+  likelihoodColor:"#c9993a",
+  summary:"Climate breakdown and ecological collapse will force psychoanalysis to grapple with collective, species-level trauma, grief, and the psychology of environmental destruction — producing an 'eco-psychoanalysis' addressing our relationship to the non-human world.",
+  detail:"Harold Searles' prescient 1960 essay The Nonhuman Environment argued that psychoanalysis had too narrowly focused on human relationships at the expense of the person's relationship to the physical world. Climate change will force this into the centre. Concepts like 'solastalgia' (grief for a changed environment), 'ecological grief,' and the psychological defences that enable continued destructive behaviour despite full knowledge of its consequences will become central clinical concerns. The psychoanalytic concept of splitting — maintaining simultaneous knowledge and denial — will be applied to our collective relationship to environmental catastrophe. Questions about the psychology of the Anthropocene: why do humans act against their own long-term interests as a species? will become the psychoanalytic question of the century.",
+},
+{
+  decade:"2100+",
+  side:"left",
+  title:"The Enduring Core",
+  icon:"∞",
+  likelihood:"High confidence",
+  likelihoodColor:"#2a6a4a",
+  summary:"Whatever transformations the field undergoes, its foundational insight will endure: that human beings are not transparent to themselves, that much of what drives us lies outside our awareness, and that the therapeutic relationship is an irreplaceable vehicle for self-understanding.",
+  detail:"Two hundred years of scientific, philosophical, and clinical development may have revised, challenged, and sometimes overturned specific Freudian claims — but the core discovery survives: we are not masters of our own minds. Our relationships shape us in ways we cannot fully know. The body carries what the mind cannot hold. Meaning and narrative are not luxuries but necessities. Speaking truthfully about our inner life, to another human being who genuinely attends, does something that no technology or pharmacology fully replicates. This will remain true in 2125. The names, the institutions, the specific theories will change beyond recognition. The encounter between two people, one suffering and one attending, will not.",
+}
+];
+
+// Build future section
+const futureEra=document.createElement('div');
+futureEra.className='era-banner';
+futureEra.dataset.eraName='The Future of Psychoanalysis';
+futureEra.innerHTML='<span class="era-label" style="background:linear-gradient(135deg,#1a4a7a,#6a2a6a);font-size:1rem;padding:0.5rem 2rem">The Future of Psychoanalysis</span>';
+tl.appendChild(futureEra);
+eraEls['The Future of Psychoanalysis']=futureEra;
+
+// Future intro card
+const introDiv=document.createElement('div');
+introDiv.innerHTML=`<div style="max-width:700px;margin:0.5rem auto 2rem;text-align:center;font-size:0.85rem;color:var(--muted);font-style:italic;line-height:1.8;font-family:'Lora',serif;">
+What follows is a series of informed speculations about where psychoanalytic thought may travel over the next century. These are not predictions but considered possibilities — extrapolations from current trajectories in neuroscience, technology, culture, and politics.
+</div>`;
+tl.appendChild(introDiv);
+
+FUTURE_ENTRIES.forEach((e,i)=>{
+  const side=e.side||(i%2===0?'right':'left');
+  const diagHtml=e.diagram?`<div class="inline-diagram">${e.diagram}</div>`:'';
+  const speakText=`${e.title}. ${e.decade}. ${e.summary} ${e.detail}`;
+
+  const wrapper=document.createElement('div');
+  wrapper.className=`entry ${side} c-modern`;
+  wrapper.dataset.type='future';
+  wrapper.style.animationDelay=`${(ENTRIES.length+i)*0.04}s`;
+
+  wrapper.innerHTML=`
+    <div class="card-wrap">
+      <div class="card future-card">
+        <div class="card-top">
+          <div class="card-meta">
+            <div class="card-date" style="font-size:0.72rem">${e.decade}</div>
+            <div class="card-name" style="font-size:1rem">${e.icon} ${e.title}</div>
+            <span style="display:inline-block;margin-top:0.4rem;padding:0.1rem 0.5rem;border-radius:20px;font-family:'Courier Prime',monospace;font-size:0.6rem;letter-spacing:.06rem;text-transform:uppercase;border:1px solid ${e.likelihoodColor};color:${e.likelihoodColor};background:${e.likelihoodColor}15">${e.likelihood}</span>
+          </div>
+          <div class="card-actions" style="flex-direction:column;align-items:center;">
+            <button class="act-btn speak-btn" title="Read aloud">▶</button>
+            <div class="spd-strip">
+              <button class="spd-pill active" data-rate="0.92">1×</button>
+              <button class="spd-pill" data-rate="1.38">1.5×</button>
+              <button class="spd-pill" data-rate="1.84">2×</button>
+            </div>
+          </div>
+        </div>
+        <div class="card-open-hint">click anywhere to expand ▾</div>
+        <div class="card-body">
+          <div class="card-body-inner">
+            <p>${e.summary}</p>
+            <p>${e.detail}</p>
+            ${diagHtml}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="spine-dot"><div class="spine-pip" style="background:#1a4a7a;box-shadow:0 0 0 3px #faf5e8,0 0 0 5px #1a4a7a44"></div></div>
+  `;
+
+  const card=wrapper.querySelector('.card');
+  card.addEventListener('click',ev=>{
+    if(ev.target.closest('.act-btn'))return;
+    card.classList.toggle('open');
+  });
+  wrapper.querySelector('.speak-btn').addEventListener('click',ev=>{
+    ev.stopPropagation();
+    ev.currentTarget._speakText=speakText;
+    speak(speakText,ev.currentTarget);
+  });
+  tl.appendChild(wrapper);
+  entryEls.push(wrapper);
+
+  // add sidebar dot
+  const d=document.createElement('div');
+  d.className='ec-dot';
+  d.style.background='#1a4a7a44';
+  d.addEventListener('click',()=>wrapper.scrollIntoView({behavior:'smooth',block:'center'}));
+  counter.appendChild(d);
+});
+
+// Update ERA_TARGETS for legend future button
+ERA_TARGETS['modern']='The Future of Psychoanalysis';
+
+window.speechSynthesis?.addEventListener?.('voiceschanged',()=>{});
+</script>
+</body>
+</html>
